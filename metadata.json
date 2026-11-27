@@ -1,0 +1,6 @@
+{
+  "name": "GEO SMART 2D & 3D",
+  "description": "Hệ thống học tập, mô phỏng và kiểm tra Địa lí thông minh THPT 10 · 11 · 12. Khám phá Trái Đất – Hiểu thế giới.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

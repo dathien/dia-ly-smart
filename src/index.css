@@ -1,0 +1,144 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-display: 'Be Vietnam Pro', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --font-sans: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+    --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+
+    /* GEO SMART Unified Design System Tokens (Section V) */
+    --geo-ocean: #0B3954;
+    --geo-ocean-hover: #092D43;
+    --geo-teal: #087F73;
+    --geo-teal-hover: #06665C;
+    --geo-map-blue: #0284C7;
+    --geo-canvas: #F5F8FC;
+    --geo-card: #FFFFFF;
+    --geo-ink: #172B4D;
+    --geo-muted: #50607A;
+    --geo-border: #DCE5F0;
+    --geo-terrain: #9A5B25;
+  }
+
+  html {
+    font-family: var(--font-sans);
+    font-size: 16px;
+    color: var(--geo-ink);
+    background-color: var(--geo-canvas);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-size: 15px;
+    line-height: 1.6;
+    min-height: 100vh;
+    overflow-x: clip;
+    color: var(--geo-ink);
+    background-color: var(--geo-canvas);
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+    text-wrap: balance;
+    color: var(--geo-ink);
+  }
+
+  .font-mono, .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  button, a, input, select, textarea {
+    font-family: inherit;
+    transition-duration: 180ms;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid var(--geo-map-blue);
+    outline-offset: 2px;
+  }
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.reduced-motion *,
+.reduced-motion *::before,
+.reduced-motion *::after {
+  animation-duration: 0.01ms !important;
+  transition-duration: 0.01ms !important;
+}
+
+/* Clean custom scrollbars */
+.geo-scroll::-webkit-scrollbar {
+  height: 9px;
+  width: 9px;
+}
+
+.geo-scroll::-webkit-scrollbar-track {
+  background: #E6EEF7;
+  border-radius: 6px;
+}
+
+.geo-scroll::-webkit-scrollbar-thumb {
+  background: #9DB1C8;
+  border-radius: 6px;
+}
+
+.geo-scroll::-webkit-scrollbar-thumb:hover {
+  background: #6B84A3;
+}
+
+/* MathLive clean container styling */
+math-field {
+  font-size: 1.25rem;
+  padding: 0.65rem 0.9rem;
+  border-radius: 0.75rem;
+  border: 1px solid #CBD5E1;
+  background: #FFFFFF;
+  color: #172B4D;
+  width: 100%;
+  min-height: 52px;
+  display: block;
+}
+
+math-field:focus-within {
+  border-color: #0284C7;
+  box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.16);
+}
+
+/* MapLibre GL JS clean scientific controls (minimum 15px scale readability) */
+.maplibregl-ctrl-scale {
+  font-family: var(--font-mono) !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  color: #172B4D !important;
+  background-color: rgba(255, 255, 255, 0.94) !important;
+  border-color: #0B3954 !important;
+  border-width: 0 2px 2px 2px !important;
+  padding: 2px 8px !important;
+  border-radius: 0 0 6px 6px !important;
+}
+
+.maplibregl-ctrl-group {
+  border-radius: 12px !important;
+  border: 1px solid #DCE5F0 !important;
+  box-shadow: 0 2px 10px rgba(11, 57, 84, 0.1) !important;
+  overflow: hidden;
+}
+
+.maplibregl-ctrl-group button {
+  width: 36px !important;
+  height: 36px !important;
+}
+
