@@ -248,9 +248,9 @@ export const Header: React.FC<HeaderProps> = ({ currentRoute, onNavigate }) => {
                   {isOpen && (
                     <div
                       role="menu"
-                      className={`absolute top-full z-50 max-w-[calc(100vw-2rem)] pt-1.5 ${
+                      className={`absolute top-full z-50 pt-1.5 ${
                         group.id === 'giao-vien' || group.id === 'kiem-tra' ? 'right-0' : 'left-0'
-                      } ${isWide ? 'w-[580px]' : 'w-[360px]'}`}
+                      } ${isWide ? 'w-[560px] max-w-[92dvw]' : 'w-[350px] max-w-[92dvw]'}`}
                     >
                       <div
                         className={`rounded-2xl border border-[#DCE5F0] bg-white p-2.5 shadow-[0_14px_34px_rgba(11,57,84,0.14)] ${

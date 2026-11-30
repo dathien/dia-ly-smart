@@ -374,7 +374,8 @@ export const SimulationHub: React.FC<SimulationHubProps> = ({ navIntent, onOpenP
                 </button>
               </div>
             ) : displayMode === 'grid' ? (
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2 min-[1200px]:grid-cols-3 min-[1600px]:grid-cols-4">
+              <div className="geo-sim-catalog-container">
+                <div className="geo-sim-card-grid">
                 {visibleCatalog.map((sim) => {
                   const isSelected = sim.id === activeSimId;
                   const isFav = favoriteSimIds.includes(sim.id);
@@ -459,6 +460,7 @@ export const SimulationHub: React.FC<SimulationHubProps> = ({ navIntent, onOpenP
                     </article>
                   );
                 })}
+                </div>
               </div>
             ) : (
               /* Clean List View */

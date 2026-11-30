@@ -62,11 +62,11 @@
   h1, h2, h3, h4, .font-display {
     font-family: var(--font-display);
     text-wrap: balance;
-    overflow-wrap: break-word;
+    overflow-wrap: anywhere;
     color: var(--geo-ink);
   }
 
-  p, li {
+  p, li, td, th, label {
     overflow-wrap: break-word;
   }
 
@@ -79,6 +79,11 @@
     transition-duration: 180ms;
   }
 
+  input, select, textarea {
+    max-width: 100%;
+    min-width: 0;
+  }
+
   button:focus-visible,
   a:focus-visible,
   input:focus-visible,
@@ -86,6 +91,38 @@
   textarea:focus-visible {
     outline: 2px solid var(--geo-map-blue);
     outline-offset: 2px;
+  }
+}
+
+/* Container-query driven Responsive Card Grid for Simulation Lab (Section II) */
+.geo-sim-catalog-container {
+  container-type: inline-size;
+  container-name: sim-catalog;
+  width: 100%;
+  min-width: 0;
+}
+
+.geo-sim-card-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@container sim-catalog (min-width: 640px) {
+  .geo-sim-card-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+  }
+}
+
+@container sim-catalog (min-width: 1100px) {
+  .geo-sim-card-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@container sim-catalog (min-width: 1460px) {
+  .geo-sim-card-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 

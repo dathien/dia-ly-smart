@@ -289,9 +289,19 @@ export const ChartBuilderView: React.FC = () => {
     }
 
     inst.setOption(option, true);
-    const onResize = () => inst.resize();
+    let rafId = 0;
+    const onResize = () => {
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(() => inst.resize());
+    };
     window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
+    const ro = new ResizeObserver(onResize);
+    if (chartDomRef.current) ro.observe(chartDomRef.current);
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener('resize', onResize);
+      ro.disconnect();
+    };
   }, [chartType, dataset, paletteKey, showDataLabels]);
 
   useEffect(() => {

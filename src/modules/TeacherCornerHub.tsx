@@ -642,11 +642,11 @@ export const TeacherCornerHub: React.FC<TeacherCornerHubProps> = ({ navIntent, o
                           placeholder="Thời gian (phút)"
                         />
                       </div>
-                      <div className="flex flex-wrap gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
                         <select
                           value={newAsgArchiveId}
                           onChange={(e) => setNewAsgArchiveId(e.target.value)}
-                          className="min-h-[42px] flex-1 rounded-lg border border-slate-300 bg-white px-3 text-[15px]"
+                          className="min-h-[42px] w-full min-w-0 max-w-full flex-1 basis-[260px] rounded-lg border border-slate-300 bg-white px-3 text-[15px]"
                         >
                           {archives.map((a) => (
                             <option key={a.id} value={a.id}>
@@ -656,7 +656,7 @@ export const TeacherCornerHub: React.FC<TeacherCornerHubProps> = ({ navIntent, o
                         </select>
                         <button
                           onClick={handleCreateAssignment}
-                          className="min-h-[42px] rounded-lg bg-[#0B3B60] px-5 text-[15px] font-semibold text-white hover:bg-[#092d4a]"
+                          className="min-h-[42px] shrink-0 rounded-lg bg-[#0B3B60] px-5 text-[15px] font-semibold text-white hover:bg-[#092d4a]"
                         >
                           Giao bài ngay
                         </button>

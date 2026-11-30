@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ManagedLabelInput, resolveLabelLayout } from '../core/GlobalLabelManager';
 import { useSimulationStore } from '../core/SimulationState';
 
@@ -12,6 +12,26 @@ import { useSimulationStore } from '../core/SimulationState';
 export const SimulationEngine2D: React.FC = () => {
   const state = useSimulationStore();
   const [animTick, setAnimTick] = useState(0);
+  const wrapperRef = useRef<HTMLDivElement | null>(null);
+  const [containerWidth, setContainerWidth] = useState(640);
+
+  useEffect(() => {
+    const el = wrapperRef.current;
+    if (!el) return;
+    let rafId = 0;
+    const ro = new ResizeObserver((entries) => {
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(() => {
+        const w = Math.round(entries[0]?.contentRect?.width ?? el.clientWidth);
+        if (w > 0) setContainerWidth((prev) => (Math.abs(prev - w) >= 12 ? w : prev));
+      });
+    });
+    ro.observe(el);
+    return () => {
+      cancelAnimationFrame(rafId);
+      ro.disconnect();
+    };
+  }, []);
 
   useEffect(() => {
     if (!state.isPlaying || state.reducedMotion) return;
@@ -147,9 +167,14 @@ export const SimulationEngine2D: React.FC = () => {
     ];
   }, [state.activeSimId, state.selectedObjectId, state.altitude, state.lunarPhase, state.mitigationOn, state.vietnamRegionPreset]);
 
+  const adaptiveLabelScale = useMemo(() => {
+    const widthBoost = containerWidth < 420 ? 1.08 : 1;
+    return Number((state.labelScale * widthBoost).toFixed(2));
+  }, [state.labelScale, containerWidth]);
+
   const placedLabels = useMemo(
-    () => resolveLabelLayout(rawLabels, { width: W, height: H, padding: 14 }, { scale: state.labelScale }),
-    [rawLabels, state.labelScale]
+    () => resolveLabelLayout(rawLabels, { width: W, height: H, padding: 14 }, { scale: adaptiveLabelScale }),
+    [rawLabels, adaptiveLabelScale]
   );
 
   // Foehn calculation for atmosphere-wind 2D readout
@@ -158,10 +183,14 @@ export const SimulationEngine2D: React.FC = () => {
   const leewardTemp = Number((summitTemp + (peakHeightM / 100) * 1.0).toFixed(1));
 
   return (
-    <div className="relative h-full min-h-[380px] w-full overflow-hidden rounded-xl border border-slate-200 bg-white">
+    <div
+      ref={wrapperRef}
+      className="relative h-full min-h-[320px] w-full min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white sm:min-h-[380px]"
+    >
       <svg
         viewBox={`0 0 ${W} ${H}`}
-        className="h-full min-h-[380px] w-full select-none"
+        preserveAspectRatio="xMidYMid meet"
+        className="h-full min-h-[320px] w-full select-none sm:min-h-[380px]"
         role="img"
         aria-label={`Sơ đồ mô phỏng 2D: ${state.activeSimId}`}
       >
