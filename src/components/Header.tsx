@@ -176,20 +176,20 @@ export const Header: React.FC<HeaderProps> = ({ currentRoute, onNavigate }) => {
         ref={headerRef}
         className="sticky top-0 z-40 border-b border-[#DCE5F0] bg-white/98 shadow-[0_1px_4px_rgba(11,57,84,0.06)]"
       >
-        <div className="mx-auto flex h-[68px] max-w-[1440px] items-center justify-between gap-2 px-4 sm:px-6">
+        <div className="mx-auto flex min-h-[68px] w-full max-w-[1600px] items-center justify-between gap-2 px-3 sm:px-6">
           {/* Left: Clean Brand Lockup (Never breaks awkwardly) */}
           <button
             onClick={() => navigateAndClose('home')}
-            className="flex min-h-[44px] shrink-0 items-center gap-2.5 rounded-xl pr-2 text-left transition-colors hover:opacity-95"
+            className="flex min-h-[44px] min-w-0 shrink items-center gap-2 rounded-xl pr-1 text-left transition-colors hover:opacity-95 sm:gap-2.5 sm:pr-2"
           >
             <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#0B3954] text-white shadow-sm">
               <Globe className="h-5 w-5 text-[#7DD3FC]" />
             </span>
-            <span className="flex flex-col">
-              <span className="whitespace-nowrap text-[17px] font-extrabold leading-none tracking-tight text-[#0B3954]">
+            <span className="flex min-w-0 flex-col">
+              <span className="text-[17px] font-extrabold leading-none tracking-tight text-[#0B3954]">
                 GEO SMART
               </span>
-              <span className="mt-1 hidden whitespace-nowrap text-[12px] font-medium leading-none text-[#50607A] sm:inline">
+              <span className="mt-1 hidden text-[15px] font-medium leading-none text-[#50607A] sm:inline">
                 Địa lí THPT 10 · 11 · 12
               </span>
             </span>
@@ -248,9 +248,9 @@ export const Header: React.FC<HeaderProps> = ({ currentRoute, onNavigate }) => {
                   {isOpen && (
                     <div
                       role="menu"
-                      className={`absolute top-full z-50 pt-1.5 ${
+                      className={`absolute top-full z-50 max-w-[calc(100vw-2rem)] pt-1.5 ${
                         group.id === 'giao-vien' || group.id === 'kiem-tra' ? 'right-0' : 'left-0'
-                      } ${isWide ? 'w-[540px]' : 'w-[330px]'}`}
+                      } ${isWide ? 'w-[580px]' : 'w-[360px]'}`}
                     >
                       <div
                         className={`rounded-2xl border border-[#DCE5F0] bg-white p-2.5 shadow-[0_14px_34px_rgba(11,57,84,0.14)] ${
@@ -267,7 +267,7 @@ export const Header: React.FC<HeaderProps> = ({ currentRoute, onNavigate }) => {
                             <span className="text-[15px] font-semibold text-[#172B4D]">
                               {item.label}
                             </span>
-                            <span className="mt-0.5 text-[13px] leading-snug text-[#50607A]">
+                            <span className="mt-0.5 text-[15px] leading-snug text-[#50607A]">
                               {item.desc}
                             </span>
                           </button>
@@ -281,11 +281,11 @@ export const Header: React.FC<HeaderProps> = ({ currentRoute, onNavigate }) => {
           </nav>
 
           {/* Right: CTA "Cài app offline" + Responsive Drawer Toggle */}
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             {!pwa.isInstalled ? (
               <button
                 onClick={handleInstallClick}
-                className="inline-flex min-h-[44px] shrink-0 items-center gap-2 whitespace-nowrap rounded-xl bg-[#087F73] px-4 py-2 text-[15px] font-semibold text-white shadow-sm transition-colors hover:bg-[#06665C]"
+                className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl bg-[#087F73] px-3 py-2 text-[15px] font-semibold text-white shadow-sm transition-colors hover:bg-[#06665C] sm:gap-2 sm:px-4"
               >
                 <Download className="h-4 w-4 shrink-0" />
                 <span className="hidden sm:inline">Cài app offline</span>
@@ -294,10 +294,10 @@ export const Header: React.FC<HeaderProps> = ({ currentRoute, onNavigate }) => {
             ) : (
               <button
                 onClick={() => navigateAndClose('guide')}
-                className="inline-flex min-h-[44px] shrink-0 items-center gap-2 whitespace-nowrap rounded-xl border border-[#DCE5F0] bg-[#F5F8FC] px-3.5 py-2 text-[15px] font-semibold text-[#0B3954] hover:bg-[#EAF3FA]"
+                className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl border border-[#DCE5F0] bg-[#F5F8FC] px-3 py-2 text-[15px] font-semibold text-[#0B3954] hover:bg-[#EAF3FA] sm:gap-2 sm:px-3.5"
               >
                 <Download className="h-4 w-4 shrink-0 text-[#087F73]" />
-                <span>Offline sẵn sàng</span>
+                <span>Offline</span>
               </button>
             )}
 
@@ -358,7 +358,7 @@ export const Header: React.FC<HeaderProps> = ({ currentRoute, onNavigate }) => {
                             <span className="text-[15px] font-semibold text-[#172B4D]">
                               {item.label}
                             </span>
-                            <span className="text-[13px] text-[#50607A]">{item.desc}</span>
+                            <span className="text-[15px] text-[#50607A]">{item.desc}</span>
                           </button>
                         ))}
                       </div>
@@ -376,11 +376,11 @@ export const Header: React.FC<HeaderProps> = ({ currentRoute, onNavigate }) => {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B3954]/55 p-4">
           <div className="w-full max-w-lg rounded-2xl border border-[#DCE5F0] bg-white p-6 shadow-2xl">
             <div className="flex items-start justify-between gap-3">
-              <div>
+              <div className="min-w-0">
                 <h2 className="text-[20px] font-bold text-[#0B3954]">
                   Cài đặt GEO SMART 2D & 3D dùng Offline
                 </h2>
-                <p className="mt-1 text-[14px] text-[#50607A]">
+                <p className="mt-1 text-[15px] text-[#50607A]">
                   Ứng dụng hoạt động độc lập (PWA) ngay cả khi không có Internet.
                 </p>
               </div>
@@ -407,7 +407,7 @@ export const Header: React.FC<HeaderProps> = ({ currentRoute, onNavigate }) => {
                   </p>
                 </>
               )}
-              <div className="rounded-xl border border-[#DCE5F0] bg-[#F5F8FC] p-3.5 text-[14px] text-[#50607A]">
+              <div className="rounded-xl border border-[#DCE5F0] bg-[#F5F8FC] p-3.5 text-[15px] text-[#50607A]">
                 Toàn bộ dữ liệu SGK 10 · 11 · 12, 16 mô phỏng 2D/3D, Atlat số 18 lớp, 25 công thức, ngân hàng câu hỏi và 13 hồ sơ đề mẫu chạy 100% cục bộ trên thiết bị.
               </div>
             </div>

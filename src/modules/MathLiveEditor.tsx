@@ -163,7 +163,7 @@ export const FormulaEditorWidget: React.FC<FormulaEditorProps> = ({
         <button
           type="button"
           onClick={() => setPreset('')}
-          className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-sm font-medium text-slate-600 hover:bg-slate-50"
+          className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-[15px] font-medium text-slate-600 hover:bg-slate-50"
         >
           <RotateCcw className="h-3.5 w-3.5" />
           Xóa trắng
@@ -177,7 +177,7 @@ export const FormulaEditorWidget: React.FC<FormulaEditorProps> = ({
       <div className="mt-4 space-y-3">
         {GEO_SYMBOL_GROUPS.map((grp) => (
           <div key={grp.group}>
-            <div className="mb-1.5 text-sm font-semibold text-slate-600">{grp.group}</div>
+            <div className="mb-1.5 text-[15px] font-semibold text-slate-600">{grp.group}</div>
             <div className="flex flex-wrap gap-1.5">
               {grp.items.map((btn) => (
                 <button
@@ -197,14 +197,14 @@ export const FormulaEditorWidget: React.FC<FormulaEditorProps> = ({
 
       {/* Presets */}
       <div className="mt-4 border-t border-slate-100 pt-3">
-        <div className="mb-2 text-sm font-semibold text-slate-600">Chèn nhanh công thức Địa lí mẫu</div>
+        <div className="mb-2 text-[15px] font-semibold text-slate-600">Chèn nhanh công thức Địa lí mẫu</div>
         <div className="flex flex-wrap gap-2">
           {GEO_PRESET_FORMULAS.map((p) => (
             <button
               key={p.name}
               type="button"
               onClick={() => setPreset(p.latex)}
-              className="min-h-[40px] rounded-lg border border-teal-200 bg-teal-50/70 px-3 py-1.5 text-sm font-medium text-teal-900 hover:bg-teal-100"
+              className="min-h-[40px] rounded-lg border border-teal-200 bg-teal-50/70 px-3 py-1.5 text-[15px] font-medium text-teal-900 hover:bg-teal-100"
             >
               {p.name}
             </button>
@@ -217,7 +217,7 @@ export const FormulaEditorWidget: React.FC<FormulaEditorProps> = ({
         <button
           type="button"
           onClick={() => setShowAdvancedLatex((v) => !v)}
-          className="text-sm font-medium text-slate-500 underline hover:text-slate-800"
+          className="text-[15px] font-medium text-slate-500 underline hover:text-slate-800"
         >
           {showAdvancedLatex ? 'Ẩn mã công thức nền' : 'Tùy chọn nâng cao: Xem mã công thức'}
         </button>
@@ -247,7 +247,7 @@ export const FormulaEditorWidget: React.FC<FormulaEditorProps> = ({
       </div>
 
       {showAdvancedLatex && (
-        <div className="mt-2 rounded-lg bg-slate-900 p-3 font-mono text-sm text-sky-200 break-all">
+        <div className="mt-2 rounded-lg bg-slate-900 p-3 font-mono text-[15px] text-sky-200 break-all">
           {value || '(Trống)'}
         </div>
       )}
@@ -328,7 +328,7 @@ export const MathLiveEditorView: React.FC = () => {
   };
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+    <div className="mx-auto w-full min-w-0 max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
       <div className="mb-6 border-b border-slate-200 pb-4">
         <p className="text-[15px] font-semibold text-teal-700">Phân hệ 9 · Trình soạn thảo công thức trực quan</p>
         <h1 className="mt-1 text-2xl font-bold text-slate-900 sm:text-3xl">
@@ -340,7 +340,7 @@ export const MathLiveEditorView: React.FC = () => {
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <div className="space-y-4 lg:col-span-7">
+        <div className="min-w-0 space-y-4 lg:col-span-7">
           <div className="rounded-xl border border-slate-200 bg-white p-4">
             <label className="block">
               <span className="text-[15px] font-semibold text-slate-800">
@@ -370,7 +370,7 @@ export const MathLiveEditorView: React.FC = () => {
           />
         </div>
 
-        <aside className="lg:col-span-5">
+        <aside className="min-w-0 lg:col-span-5">
           <div className="rounded-xl border border-slate-200 bg-white p-5">
             <div className="mb-4 flex items-center justify-between">
               <h2 className="text-lg font-bold text-slate-900">
@@ -382,13 +382,13 @@ export const MathLiveEditorView: React.FC = () => {
                   setDraftLabel('Công thức mới');
                   setDraftLatex('');
                 }}
-                className="inline-flex min-h-[40px] items-center gap-1 rounded-lg bg-slate-100 px-3 py-1.5 text-sm font-semibold text-slate-700 hover:bg-slate-200"
+                className="inline-flex min-h-[40px] items-center gap-1 rounded-lg bg-slate-100 px-3 py-1.5 text-[15px] font-semibold text-slate-700 hover:bg-slate-200"
               >
                 <Plus className="h-4 w-4" />
                 Tạo mới
               </button>
             </div>
-            <p className="mb-3 text-sm text-slate-500">
+            <p className="mb-3 text-[15px] text-slate-500">
               Nhấp nút Sửa trên bất kì công thức nào để mở lại trong MathLive hoặc sao chép dán vào đề kiểm tra.
             </p>
             <div className="space-y-3">

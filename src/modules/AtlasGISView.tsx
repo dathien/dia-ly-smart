@@ -390,7 +390,7 @@ export const AtlasGISView: React.FC<AtlasGISViewProps> = ({ navIntent }) => {
         : 'lg:col-span-12';
 
   return (
-    <div className="mx-auto max-w-[1440px] space-y-5 px-4 py-6 sm:px-6 lg:px-8">
+    <div className="mx-auto w-full max-w-[1600px] min-w-0 space-y-5 px-3 py-6 sm:px-6 lg:px-8">
       {/* ==================== HEADER, ATLAS SCOPE & MODE SELECTOR ==================== */}
       <div className="rounded-2xl border border-[#DCE5F0] bg-white p-5 shadow-[0_2px_10px_rgba(11,57,84,0.04)]">
         <div className="flex flex-wrap items-start justify-between gap-4">
@@ -791,7 +791,7 @@ export const AtlasGISView: React.FC<AtlasGISViewProps> = ({ navIntent }) => {
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         {/* LEFT PANEL: 18 GIS LAYERS + OPACITY */}
         {leftOpen && (
-          <aside className="space-y-4 lg:col-span-3">
+          <aside className="min-w-0 space-y-4 lg:col-span-3">
             <div className="rounded-2xl border border-[#DCE5F0] bg-white p-4 shadow-[0_2px_8px_rgba(11,57,84,0.03)]">
               <div className="flex items-center justify-between">
                 <h2 className="flex items-center gap-2 text-[16px] font-bold text-[#172B4D]">
@@ -871,7 +871,7 @@ export const AtlasGISView: React.FC<AtlasGISViewProps> = ({ navIntent }) => {
         )}
 
         {/* CENTER PANEL: LIVE MAPLIBRE GL JS 2D/3D CANVAS */}
-        <section className={`space-y-4 ${centerColClass}`}>
+        <section className={`min-w-0 space-y-4 ${centerColClass}`}>
           {measureMode !== 'none' && (
             <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-[15px] text-amber-950">
               <div>
@@ -944,7 +944,7 @@ export const AtlasGISView: React.FC<AtlasGISViewProps> = ({ navIntent }) => {
 
         {/* RIGHT PANEL: SEARCH, FEATURE INSPECTOR & ACTIVE LAYER METADATA */}
         {rightOpen && (
-          <aside className="space-y-4 lg:col-span-3">
+          <aside className="min-w-0 space-y-4 lg:col-span-3">
             {/* Place Search */}
             <div className="rounded-2xl border border-[#DCE5F0] bg-white p-4 shadow-[0_2px_8px_rgba(11,57,84,0.03)]">
               <div className="flex items-center justify-between">

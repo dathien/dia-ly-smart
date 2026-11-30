@@ -1816,7 +1816,7 @@ export const VietnamMapLibre: React.FC<VietnamMapLibreProps> = ({
 
       {/* ==================== DYNAMIC LEGEND PANEL (CHÚ GIẢI) ==================== */}
       {showLegend && (
-        <div className="absolute bottom-11 left-3 z-20 max-w-[310px] rounded-xl border border-[#DCE5F0] bg-white/95 p-3 shadow-md backdrop-blur-sm">
+        <div className="absolute bottom-11 left-3 z-20 w-[310px] max-w-[calc(100%-24px)] rounded-xl border border-[#DCE5F0] bg-white/95 p-3 shadow-md backdrop-blur-sm">
           <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-1.5">
             <span className="text-[15px] font-bold text-[#0B3954]">Chú giải · {legendTitle}</span>
             <button

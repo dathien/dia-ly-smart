@@ -12,12 +12,12 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
 
   return (
     <footer className="border-t border-[#DCE5F0] bg-white text-[#50607A]">
-      <div className="mx-auto flex max-w-[1440px] flex-col items-center justify-between gap-4 px-4 py-6 sm:flex-row sm:px-6">
-        <div className="text-center sm:text-left">
+      <div className="mx-auto flex w-full max-w-[1600px] flex-col items-center justify-between gap-4 px-4 py-6 sm:flex-row sm:px-6">
+        <div className="min-w-0 text-center sm:text-left">
           <p className="text-[15px] font-bold text-[#0B3954]">
             GEO SMART 2D & 3D — Khám phá Trái Đất – Hiểu thế giới.
           </p>
-          <p className="mt-1 text-[14px] text-[#50607A]">
+          <p className="mt-1 text-[15px] text-[#50607A]">
             Copyright © 2026 – Phát triển bởi Thầy Hồ Nguyễn Đa Thiện
           </p>
         </div>

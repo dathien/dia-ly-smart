@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Camera,
   ChevronDown,
@@ -7,6 +7,7 @@ import {
   Eye,
   EyeOff,
   Heart,
+  Layers,
   Map as MapIcon,
   Maximize2,
   Pause,
@@ -36,6 +37,7 @@ import { SelectedMapFeature, VietnamMapLibre } from '../components/VietnamMapLib
 
 interface SimulationLayoutProps {
   onOpenPresentation?: () => void;
+  onChooseAnotherModel?: () => void;
 }
 
 const COUNTRY_METRICS: Record<
@@ -63,7 +65,10 @@ const VIETNAM_REGION_METRICS: Record<
   dbscl: { name: 'Đồng bằng sông Cửu Long', highlight: 'Vựa lúa · Thủy sản · Rừng ngập mặn', focus: 'Hệ thống kênh rạch chằng chịt, thích ứng xâm nhập mặn & nước biển dâng.' },
 };
 
-export const SimulationLayout: React.FC<SimulationLayoutProps> = ({ onOpenPresentation }) => {
+export const SimulationLayout: React.FC<SimulationLayoutProps> = ({
+  onOpenPresentation,
+  onChooseAnotherModel,
+}) => {
   const st = useSimulationStore();
   const sim = getSimulationById(st.activeSimId);
   const stageRef = useRef<HTMLDivElement | null>(null);
@@ -73,6 +78,17 @@ export const SimulationLayout: React.FC<SimulationLayoutProps> = ({ onOpenPresen
   const [showGeoMap, setShowGeoMap] = useState(false);
   const [geoMapFeature, setGeoMapFeature] = useState<SelectedMapFeature | null>(null);
   const [activeLearningStep, setActiveLearningStep] = useState<keyof typeof sim.learningSteps>('predict');
+  const [isDesktopSplit, setIsDesktopSplit] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 1024 : true
+  );
+
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 1024px)');
+    const sync = () => setIsDesktopSplit(mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
 
   const isWorldCountrySim = sim.id === 'world-regions-11';
   const isVietnamMapSim = sim.id === 'vietnam-regions-12' || sim.id === 'vietnam-disasters';
@@ -152,10 +168,10 @@ export const SimulationLayout: React.FC<SimulationLayoutProps> = ({ onOpenPresen
   return (
     <div className="space-y-5">
       {/* KHU VỰC 1: TIÊU ĐỀ GỌN & HƯỚNG DẪN THU GỌN ĐƯỢC (Không che khung mô phỏng) */}
-      <section className="rounded-xl border border-[#DCE5F0] bg-white p-5 shadow-[0_2px_8px_rgba(11,57,84,0.04)]">
+      <section className="rounded-xl border border-[#DCE5F0] bg-white p-4 shadow-[0_2px_8px_rgba(11,57,84,0.04)] sm:p-5">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-2 text-[14px] font-medium text-[#50607A]">
+            <div className="flex flex-wrap items-center gap-2 text-[15px] font-medium text-[#50607A]">
               <span className="font-semibold text-[#0B3954]">Địa lí {sim.grade}</span>
               <span aria-hidden="true">·</span>
               <span>{sim.chapter}</span>
@@ -166,11 +182,25 @@ export const SimulationLayout: React.FC<SimulationLayoutProps> = ({ onOpenPresen
                 </>
               )}
             </div>
-            <h2 className="mt-1 text-[22px] font-bold leading-snug text-[#172B4D]">{sim.title}</h2>
+            <h2 className="mt-1 break-words whitespace-normal text-[21px] font-bold leading-snug text-[#172B4D] sm:text-[22px]">
+              {sim.title}
+            </h2>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            {onChooseAnotherModel && (
+              <button
+                type="button"
+                onClick={onChooseAnotherModel}
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[#DCE5F0] bg-[#EAF3FA] px-3.5 py-2 text-[15px] font-semibold text-[#0B3954] transition-colors hover:bg-sky-100"
+              >
+                <Layers className="h-4 w-4 shrink-0" />
+                <span>Chọn mô hình khác</span>
+              </button>
+            )}
+
             <button
+              type="button"
               onClick={() => st.toggleFavoriteSim(sim.id)}
               className={`inline-flex min-h-[44px] items-center gap-2 rounded-xl border px-3.5 py-2 text-[15px] font-semibold transition-colors ${
                 isFav
@@ -178,26 +208,28 @@ export const SimulationLayout: React.FC<SimulationLayoutProps> = ({ onOpenPresen
                   : 'border-[#DCE5F0] bg-white text-[#172B4D] hover:bg-[#F5F8FC]'
               }`}
             >
-              <Heart className={`h-4 w-4 ${isFav ? 'fill-rose-600 text-rose-600' : ''}`} />
-              {isFav ? 'Đã yêu thích' : 'Yêu thích'}
+              <Heart className={`h-4 w-4 shrink-0 ${isFav ? 'fill-rose-600 text-rose-600' : ''}`} />
+              <span>{isFav ? 'Đã yêu thích' : 'Yêu thích'}</span>
             </button>
 
             <button
+              type="button"
               onClick={() => setGuideOpen((v) => !v)}
               aria-expanded={guideOpen}
               className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#DCE5F0] bg-[#F5F8FC] px-3.5 py-2 text-[15px] font-semibold text-[#0B3954] hover:bg-[#EAF3FA]"
             >
-              Mục tiêu & Hướng dẫn
-              {guideOpen ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+              <span>Mục tiêu & Hướng dẫn</span>
+              {guideOpen ? <ChevronUp className="h-4 w-4 shrink-0" /> : <ChevronDown className="h-4 w-4 shrink-0" />}
             </button>
 
             {onOpenPresentation && (
               <button
+                type="button"
                 onClick={onOpenPresentation}
                 className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#0B3954] px-4 py-2 text-[15px] font-semibold text-white hover:bg-[#092D43]"
               >
-                <Presentation className="h-4 w-4" />
-                Trình chiếu 16:9
+                <Presentation className="h-4 w-4 shrink-0" />
+                <span>Trình chiếu 16:9</span>
               </button>
             )}
           </div>
@@ -268,43 +300,48 @@ export const SimulationLayout: React.FC<SimulationLayoutProps> = ({ onOpenPresen
             {(st.viewMode === '3d' || st.viewMode === 'split') && (
               <div className="flex flex-wrap items-center gap-1 rounded-xl border border-[#DCE5F0] bg-[#F5F8FC] p-1">
                 <button
+                  type="button"
                   onClick={() => st.triggerCameraPreset('default')}
-                  className="min-h-[38px] rounded-lg px-2.5 py-1 text-[14px] font-semibold text-[#172B4D] hover:bg-white"
+                  className="min-h-[40px] rounded-lg px-2.5 py-1 text-[15px] font-semibold text-[#172B4D] hover:bg-white"
                   title="Góc nhìn Isometric mặc định"
                 >
                   Mặc định
                 </button>
                 <button
+                  type="button"
                   onClick={() => st.triggerCameraPreset('top')}
-                  className="min-h-[38px] rounded-lg px-2.5 py-1 text-[14px] font-semibold text-[#172B4D] hover:bg-white"
+                  className="min-h-[40px] rounded-lg px-2.5 py-1 text-[15px] font-semibold text-[#172B4D] hover:bg-white"
                   title="Góc nhìn từ trên xuống"
                 >
                   Từ trên xuống
                 </button>
                 <button
+                  type="button"
                   onClick={() => st.triggerCameraPreset('side')}
-                  className="min-h-[38px] rounded-lg px-2.5 py-1 text-[14px] font-semibold text-[#172B4D] hover:bg-white"
+                  className="min-h-[40px] rounded-lg px-2.5 py-1 text-[15px] font-semibold text-[#172B4D] hover:bg-white"
                   title="Góc nhìn ngang"
                 >
                   Nhìn ngang
                 </button>
                 <button
+                  type="button"
                   onClick={() => st.setParam('autoRotate', !st.autoRotate)}
-                  className={`inline-flex min-h-[38px] items-center gap-1 rounded-lg px-2.5 py-1 text-[14px] font-semibold ${
+                  className={`inline-flex min-h-[40px] items-center gap-1 rounded-lg px-2.5 py-1 text-[15px] font-semibold ${
                     st.autoRotate
                       ? 'bg-[#087F73] text-white'
                       : 'text-[#172B4D] hover:bg-white'
                   }`}
                 >
-                  <RefreshCw className="h-3.5 w-3.5" />
+                  <RefreshCw className="h-4 w-4 shrink-0" />
                   Xoay tự động
                 </button>
                 <button
+                  type="button"
                   onClick={() => st.triggerCameraPreset('reset')}
-                  className="inline-flex min-h-[38px] items-center gap-1 rounded-lg px-2.5 py-1 text-[14px] font-semibold text-[#172B4D] hover:bg-white"
+                  className="inline-flex min-h-[40px] items-center gap-1 rounded-lg px-2.5 py-1 text-[15px] font-semibold text-[#172B4D] hover:bg-white"
                   title="Đặt lại góc nhìn"
                 >
-                  <Compass className="h-3.5 w-3.5" />
+                  <Compass className="h-4 w-4 shrink-0" />
                   Đặt lại
                 </button>
               </div>
@@ -381,7 +418,7 @@ export const SimulationLayout: React.FC<SimulationLayoutProps> = ({ onOpenPresen
 
         {/* Resizable Split Ratio Slider in 2D + 3D desktop mode */}
         {st.viewMode === 'split' && (
-          <div className="mb-3 hidden items-center gap-3 text-[14px] text-[#50607A] lg:flex">
+          <div className="mb-3 hidden items-center gap-3 text-[15px] text-[#50607A] lg:flex">
             <span className="font-medium">Tỉ lệ khung 2D / 3D:</span>
             <input
               type="range"
@@ -398,15 +435,15 @@ export const SimulationLayout: React.FC<SimulationLayoutProps> = ({ onOpenPresen
           </div>
         )}
 
-        {/* Active Viewport(s) — Generous vertical height for 3D Diorama visibility */}
+        {/* Active Viewport(s) — Generous vertical height & zero overflow */}
         {st.viewMode === '2d' && (
-          <div className="h-[490px]">
+          <div className="h-[400px] min-w-0 sm:h-[490px]">
             <SimulationEngine2D />
           </div>
         )}
 
         {st.viewMode === '3d' && (
-          <div className="h-[510px]">
+          <div className="h-[420px] min-w-0 sm:h-[510px]">
             <SimulationEngine3D
               captureRef={capture3DRef}
               onFallback2D={() => st.setParam('viewMode', '2d')}
@@ -415,27 +452,18 @@ export const SimulationLayout: React.FC<SimulationLayoutProps> = ({ onOpenPresen
         )}
 
         {st.viewMode === 'split' && (
-          <div className="grid gap-4 lg:grid-cols-12">
-            <div
-              className="h-[440px] lg:col-span-6"
-              style={{
-                gridColumn:
-                  typeof window !== 'undefined' && window.innerWidth >= 1024
-                    ? `span ${Math.round((st.splitRatio / 100) * 12)} / span ${Math.round((st.splitRatio / 100) * 12)}`
-                    : undefined,
-              }}
-            >
+          <div
+            className="grid grid-cols-1 gap-4"
+            style={
+              isDesktopSplit
+                ? { gridTemplateColumns: `minmax(0, ${st.splitRatio}fr) minmax(0, ${100 - st.splitRatio}fr)` }
+                : undefined
+            }
+          >
+            <div className="h-[380px] min-w-0 sm:h-[440px]">
               <SimulationEngine2D />
             </div>
-            <div
-              className="h-[440px] lg:col-span-6"
-              style={{
-                gridColumn:
-                  typeof window !== 'undefined' && window.innerWidth >= 1024
-                    ? `span ${12 - Math.round((st.splitRatio / 100) * 12)} / span ${12 - Math.round((st.splitRatio / 100) * 12)}`
-                    : undefined,
-              }}
-            >
+            <div className="h-[380px] min-w-0 sm:h-[440px]">
               <SimulationEngine3D
                 captureRef={capture3DRef}
                 onFallback2D={() => st.setParam('viewMode', '2d')}
@@ -726,8 +754,9 @@ export const SimulationLayout: React.FC<SimulationLayoutProps> = ({ onOpenPresen
                   ].map((p) => (
                     <button
                       key={p.d}
+                      type="button"
                       onClick={() => st.setParam('dayOfYear', p.d)}
-                      className="min-h-[38px] rounded-lg border border-[#DCE5F0] bg-[#F5F8FC] px-3 py-1 text-[14px] font-medium text-[#172B4D] hover:bg-[#EAF3FA]"
+                      className="min-h-[40px] rounded-lg border border-[#DCE5F0] bg-[#F5F8FC] px-3 py-1.5 text-[15px] font-medium text-[#172B4D] hover:bg-[#EAF3FA]"
                     >
                       {p.label}
                     </button>
@@ -1076,8 +1105,9 @@ export const SimulationLayout: React.FC<SimulationLayoutProps> = ({ onOpenPresen
                   ].map((b) => (
                     <button
                       key={b.deg}
+                      type="button"
                       onClick={() => st.setParam('lunarPhase', b.deg)}
-                      className="min-h-[38px] rounded-lg border border-[#DCE5F0] bg-[#F5F8FC] px-3 py-1 text-[14px] font-medium text-[#172B4D] hover:bg-[#EAF3FA]"
+                      className="min-h-[40px] rounded-lg border border-[#DCE5F0] bg-[#F5F8FC] px-3 py-1.5 text-[15px] font-medium text-[#172B4D] hover:bg-[#EAF3FA]"
                     >
                       {b.lbl}
                     </button>
@@ -1087,9 +1117,9 @@ export const SimulationLayout: React.FC<SimulationLayoutProps> = ({ onOpenPresen
             )}
 
             {/* Graphics Quality Preset */}
-            <div className="sm:col-span-2 border-t border-[#EDF2F7] pt-3">
+            <div className="border-t border-[#EDF2F7] pt-3 sm:col-span-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-[14px] font-semibold text-[#50607A]">Chất lượng đồ họa 3D:</span>
+                <span className="text-[15px] font-semibold text-[#50607A]">Chất lượng đồ họa 3D:</span>
                 <div className="flex flex-wrap gap-1.5">
                   {(
                     [
@@ -1101,8 +1131,9 @@ export const SimulationLayout: React.FC<SimulationLayoutProps> = ({ onOpenPresen
                   ).map((q) => (
                     <button
                       key={q.id}
+                      type="button"
                       onClick={() => st.setParam('graphicsQuality', q.id)}
-                      className={`min-h-[36px] rounded-lg px-3 py-1 text-[14px] font-medium ${
+                      className={`min-h-[40px] rounded-lg px-3 py-1.5 text-[15px] font-medium ${
                         st.graphicsQuality === q.id
                           ? 'bg-[#0B3954] text-white'
                           : 'border border-[#DCE5F0] bg-white text-[#172B4D] hover:bg-[#F5F8FC]'
@@ -1118,30 +1149,30 @@ export const SimulationLayout: React.FC<SimulationLayoutProps> = ({ onOpenPresen
         </section>
 
         {/* KHU VỰC 4: KẾT QUẢ & GIẢI THÍCH */}
-        <section className="rounded-xl border border-[#DCE5F0] bg-white p-5 lg:col-span-5">
+        <section className="min-w-0 rounded-xl border border-[#DCE5F0] bg-white p-4 sm:p-5 lg:col-span-5">
           <h3 className="border-b border-[#EDF2F7] pb-3 text-[18px] font-bold text-[#172B4D]">
             Kết quả phân tích trực tiếp
           </h3>
 
-          <div className="mt-4 grid grid-cols-2 gap-3">
+          <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
             {st.activeSimId === 'earth-motion' && (
               <>
                 <div className="rounded-xl bg-[#F5F8FC] p-3">
-                  <div className="text-[14px] text-[#50607A]">Độ dài ban ngày</div>
+                  <div className="text-[15px] text-[#50607A]">Độ dài ban ngày</div>
                   <div className="mt-1 font-mono text-[22px] font-bold tabular-nums text-[#0B3954]">{dayLengthHours} giờ</div>
                 </div>
                 <div className="rounded-xl bg-[#F5F8FC] p-3">
-                  <div className="text-[14px] text-[#50607A]">Độ dài ban đêm</div>
+                  <div className="text-[15px] text-[#50607A]">Độ dài ban đêm</div>
                   <div className="mt-1 font-mono text-[22px] font-bold tabular-nums text-[#172B4D]">{nightLengthHours} giờ</div>
                 </div>
                 <div className="rounded-xl bg-[#F5F8FC] p-3">
-                  <div className="text-[14px] text-[#50607A]">Múi giờ địa phương</div>
+                  <div className="text-[15px] text-[#50607A]">Múi giờ địa phương</div>
                   <div className="mt-1 font-mono text-[22px] font-bold tabular-nums text-[#087F73]">
                     UTC{timezone >= 0 ? `+${timezone}` : timezone}
                   </div>
                 </div>
                 <div className="rounded-xl bg-[#F5F8FC] p-3">
-                  <div className="text-[14px] text-[#50607A]">Mặt Trời lên thiên đỉnh</div>
+                  <div className="text-[15px] text-[#50607A]">Mặt Trời lên thiên đỉnh</div>
                   <div className="mt-1 font-mono text-[22px] font-bold tabular-nums text-amber-700">
                     {Math.abs(solarDecl).toFixed(1)}°{solarDecl >= 0 ? 'B' : 'N'}
                   </div>
@@ -1152,11 +1183,11 @@ export const SimulationLayout: React.FC<SimulationLayoutProps> = ({ onOpenPresen
             {st.activeSimId === 'atmosphere-wind' && (
               <>
                 <div className="rounded-xl bg-[#F5F8FC] p-3">
-                  <div className="text-[14px] text-[#50607A]">Nhiệt độ sườn đón gió</div>
+                  <div className="text-[15px] text-[#50607A]">Nhiệt độ sườn đón gió</div>
                   <div className="mt-1 font-mono text-[22px] font-bold tabular-nums text-[#0B3954]">{st.temperature} °C</div>
                 </div>
                 <div className="rounded-xl bg-[#F5F8FC] p-3">
-                  <div className="text-[14px] text-[#50607A]">Nhiệt độ sườn khuất gió</div>
+                  <div className="text-[15px] text-[#50607A]">Nhiệt độ sườn khuất gió</div>
                   <div className="mt-1 font-mono text-[22px] font-bold tabular-nums text-red-700">{foehnLeeTemp} °C</div>
                 </div>
               </>
@@ -1165,11 +1196,11 @@ export const SimulationLayout: React.FC<SimulationLayoutProps> = ({ onOpenPresen
             {(st.activeSimId === 'water-cycle' || st.activeSimId === 'river-basin') && (
               <>
                 <div className="rounded-xl bg-[#F5F8FC] p-3">
-                  <div className="text-[14px] text-[#50607A]">Chỉ số dòng chảy đỉnh lũ</div>
+                  <div className="text-[15px] text-[#50607A]">Chỉ số dòng chảy đỉnh lũ</div>
                   <div className="mt-1 font-mono text-[22px] font-bold tabular-nums text-[#0B3954]">{runoffIndex} đv</div>
                 </div>
                 <div className="rounded-xl bg-[#F5F8FC] p-3">
-                  <div className="text-[14px] text-[#50607A]">Tỉ lệ thấm nước ngầm</div>
+                  <div className="text-[15px] text-[#50607A]">Tỉ lệ thấm nước ngầm</div>
                   <div className="mt-1 font-mono text-[22px] font-bold tabular-nums text-[#087F73]">
                     {Math.min(72, Math.round(12 + st.vegetation * 0.58))}%
                   </div>
@@ -1180,11 +1211,11 @@ export const SimulationLayout: React.FC<SimulationLayoutProps> = ({ onOpenPresen
             {st.activeSimId === 'tides-waves' && (
               <>
                 <div className="rounded-xl bg-[#F5F8FC] p-3">
-                  <div className="text-[14px] text-[#50607A]">Biên độ triều minh họa</div>
+                  <div className="text-[15px] text-[#50607A]">Biên độ triều minh họa</div>
                   <div className="mt-1 font-mono text-[22px] font-bold tabular-nums text-[#0B3954]">{tideAmplitudeM} m</div>
                 </div>
                 <div className="rounded-xl bg-[#F5F8FC] p-3">
-                  <div className="text-[14px] text-[#50607A]">Phân loại thủy triều</div>
+                  <div className="text-[15px] text-[#50607A]">Phân loại thủy triều</div>
                   <div className="mt-1 text-[18px] font-bold text-[#087F73]">
                     {tidalAlign > 0.72 ? 'Triều cường' : tidalAlign < 0.3 ? 'Triều kém' : 'Trung bình'}
                   </div>
@@ -1195,13 +1226,13 @@ export const SimulationLayout: React.FC<SimulationLayoutProps> = ({ onOpenPresen
             {st.activeSimId === 'vietnam-disasters' && (
               <>
                 <div className="rounded-xl bg-[#F5F8FC] p-3">
-                  <div className="text-[14px] text-[#50607A]">Chỉ số rủi ro mô phỏng</div>
+                  <div className="text-[15px] text-[#50607A]">Chỉ số rủi ro mô phỏng</div>
                   <div className={`mt-1 font-mono text-[22px] font-bold tabular-nums ${riskScore > 65 ? 'text-red-700' : 'text-[#087F73]'}`}>
                     {riskScore}/100
                   </div>
                 </div>
                 <div className="rounded-xl bg-[#F5F8FC] p-3">
-                  <div className="text-[14px] text-[#50607A]">Trạng thái bảo vệ</div>
+                  <div className="text-[15px] text-[#50607A]">Trạng thái bảo vệ</div>
                   <div className="mt-1 text-[16px] font-bold text-[#0B3954]">
                     {st.mitigationOn ? 'Đã áp dụng giảm thiểu' : 'Chưa có bảo vệ'}
                   </div>
@@ -1212,7 +1243,7 @@ export const SimulationLayout: React.FC<SimulationLayoutProps> = ({ onOpenPresen
             {st.activeSimId === 'socio-economic' && (
               <>
                 <div className="rounded-xl bg-[#F5F8FC] p-3">
-                  <div className="text-[14px] text-[#50607A]">Phương án quy hoạch</div>
+                  <div className="text-[15px] text-[#50607A]">Phương án quy hoạch</div>
                   <div className="mt-1 text-[16px] font-bold text-[#0B3954]">
                     {st.spatialPlanMode === 'balanced'
                       ? 'Phát triển cân bằng'
@@ -1222,7 +1253,7 @@ export const SimulationLayout: React.FC<SimulationLayoutProps> = ({ onOpenPresen
                   </div>
                 </div>
                 <div className="rounded-xl bg-[#F5F8FC] p-3">
-                  <div className="text-[14px] text-[#50607A]">Kết nối vận tải</div>
+                  <div className="text-[15px] text-[#50607A]">Kết nối vận tải</div>
                   <div className="mt-1 text-[16px] font-bold text-[#087F73]">
                     Đường bộ · Cầu · Cảng biển
                   </div>
@@ -1233,14 +1264,14 @@ export const SimulationLayout: React.FC<SimulationLayoutProps> = ({ onOpenPresen
             {st.activeSimId === 'world-regions-11' && (
               <>
                 <div className="rounded-xl bg-[#F5F8FC] p-3">
-                  <div className="text-[14px] text-[#50607A]">GDP ({countryInfo.source})</div>
+                  <div className="text-[15px] text-[#50607A]">GDP ({countryInfo.source})</div>
                   <div className="mt-1 font-mono text-[18px] font-bold tabular-nums text-[#0B3954]">{countryInfo.gdp}</div>
                 </div>
                 <div className="rounded-xl bg-[#F5F8FC] p-3">
-                  <div className="text-[14px] text-[#50607A]">Dân số tham chiếu</div>
+                  <div className="text-[15px] text-[#50607A]">Dân số tham chiếu</div>
                   <div className="mt-1 font-mono text-[18px] font-bold tabular-nums text-[#087F73]">{countryInfo.pop}</div>
                 </div>
-                <div className="col-span-2 rounded-xl bg-[#F5F8FC] p-3 text-[15px] text-[#172B4D]">
+                <div className="rounded-xl bg-[#F5F8FC] p-3 text-[15px] text-[#172B4D] sm:col-span-2">
                   <strong className="text-[#0B3954]">{countryInfo.name}:</strong> {countryInfo.feature}
                 </div>
               </>
@@ -1248,10 +1279,10 @@ export const SimulationLayout: React.FC<SimulationLayoutProps> = ({ onOpenPresen
 
             {st.activeSimId === 'vietnam-regions-12' && (
               <>
-                <div className="col-span-2 rounded-xl bg-[#F5F8FC] p-3">
-                  <div className="text-[14px] text-[#50607A]">Thế mạnh mũi nhọn · {vnRegionInfo.name}</div>
+                <div className="rounded-xl bg-[#F5F8FC] p-3 sm:col-span-2">
+                  <div className="text-[15px] text-[#50607A]">Thế mạnh mũi nhọn · {vnRegionInfo.name}</div>
                   <div className="mt-1 text-[16px] font-bold text-[#087F73]">{vnRegionInfo.highlight}</div>
-                  <p className="mt-1 text-[14px] text-[#172B4D]">{vnRegionInfo.focus}</p>
+                  <p className="mt-1 text-[15px] text-[#172B4D]">{vnRegionInfo.focus}</p>
                 </div>
               </>
             )}
@@ -1269,13 +1300,13 @@ export const SimulationLayout: React.FC<SimulationLayoutProps> = ({ onOpenPresen
             ].includes(st.activeSimId) && (
               <>
                 <div className="rounded-xl bg-[#F5F8FC] p-3">
-                  <div className="text-[14px] text-[#50607A]">Trạng thái mô hình</div>
+                  <div className="text-[15px] text-[#50607A]">Trạng thái mô hình</div>
                   <div className="mt-1 text-[16px] font-bold text-[#0B3954]">
                     {st.isPlaying ? 'Đang vận hành đồng bộ' : 'Đang tạm dừng'}
                   </div>
                 </div>
                 <div className="rounded-xl bg-[#F5F8FC] p-3">
-                  <div className="text-[14px] text-[#50607A]">Chế độ quan sát</div>
+                  <div className="text-[15px] text-[#50607A]">Chế độ quan sát</div>
                   <div className="mt-1 text-[16px] font-bold text-[#087F73]">{st.viewMode.toUpperCase()}</div>
                 </div>
               </>

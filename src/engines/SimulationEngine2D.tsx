@@ -1064,7 +1064,7 @@ export const SimulationEngine2D: React.FC = () => {
           })}
       </svg>
 
-      <div className="pointer-events-none absolute left-3 top-3 rounded-md bg-white/95 px-3 py-1 text-[14px] font-medium text-slate-800 shadow-sm border border-slate-200">
+      <div className="pointer-events-none absolute top-3 left-3 max-w-[calc(100%-24px)] rounded-md border border-slate-200 bg-white/95 px-3 py-1 text-[15px] font-medium text-slate-800 shadow-sm">
         Sơ đồ động 2D · Nhấp nhãn hoặc đối tượng để đồng bộ với 3D
       </div>
     </div>

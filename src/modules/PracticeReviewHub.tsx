@@ -217,7 +217,7 @@ export const PracticeReviewHub: React.FC<PracticeReviewHubProps> = ({ navIntent 
         <div className="sticky top-[68px] z-20 mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white/95 px-4 py-3 shadow-sm">
           <div>
             <h1 className="text-lg font-bold text-slate-900">{sessionLabel}</h1>
-            <p className="text-sm text-slate-500">
+            <p className="text-[15px] text-slate-500">
               {sessionQuestions.length} câu hỏi · Tự động chấm điểm theo thang phi tuyến 2026
             </p>
           </div>
@@ -278,7 +278,7 @@ export const PracticeReviewHub: React.FC<PracticeReviewHubProps> = ({ navIntent 
             const evalItem = evaluation?.perQuestion[q.id];
             return (
               <div key={q.id} className="rounded-xl border border-slate-200 bg-white p-5">
-                <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-sm font-medium text-slate-500">
+                <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-[15px] font-medium text-slate-500">
                   <span>
                     Câu {idx + 1} · {q.chapter} · Mức độ: {q.level} · {q.points} điểm
                   </span>
@@ -303,10 +303,10 @@ export const PracticeReviewHub: React.FC<PracticeReviewHubProps> = ({ navIntent 
 
                 {q.dataTable && (
                   <div className="my-3 overflow-x-auto rounded-lg border border-slate-200">
-                    <div className="bg-slate-50 px-3 py-2 text-sm font-semibold text-slate-800">
+                    <div className="bg-slate-50 px-3 py-2 text-[15px] font-semibold text-slate-800">
                       {q.dataTable.title} ({q.dataTable.unit})
                     </div>
-                    <table className="w-full text-left text-sm">
+                    <table className="w-full text-left text-[15px]">
                       <thead className="border-y border-slate-200 bg-slate-50">
                         <tr>
                           {q.dataTable.headers.map((h, hi) => (
@@ -328,7 +328,7 @@ export const PracticeReviewHub: React.FC<PracticeReviewHubProps> = ({ navIntent 
                         ))}
                       </tbody>
                     </table>
-                    <div className="px-3 py-1.5 text-xs text-slate-500">Nguồn: {q.dataTable.source}</div>
+                    <div className="px-3 py-1.5 text-[15px] text-slate-500">Nguồn: {q.dataTable.source}</div>
                   </div>
                 )}
 
@@ -390,7 +390,7 @@ export const PracticeReviewHub: React.FC<PracticeReviewHubProps> = ({ navIntent 
                                       [q.id]: { ...(prev[q.id] ?? {}), [sub.label]: boolVal },
                                     }))
                                   }
-                                  className={`min-h-[40px] min-w-[68px] rounded-lg border px-3 py-1 text-sm font-semibold ${
+                                  className={`min-h-[40px] min-w-[68px] rounded-lg border px-3 py-1 text-[15px] font-semibold ${
                                     active
                                       ? 'border-[#0B3B60] bg-[#0B3B60] text-white'
                                       : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100'
@@ -402,7 +402,7 @@ export const PracticeReviewHub: React.FC<PracticeReviewHubProps> = ({ navIntent 
                             })}
                             {submitted && (
                               <span
-                                className={`ml-1 font-mono text-sm font-bold ${
+                                className={`ml-1 font-mono text-[15px] font-bold ${
                                   val === sub.isCorrect ? 'text-emerald-700' : 'text-red-700'
                                 }`}
                               >
@@ -427,7 +427,7 @@ export const PracticeReviewHub: React.FC<PracticeReviewHubProps> = ({ navIntent 
                       placeholder={`Nhập đáp án số (${q.shortAnswerUnit ?? 'tối đa 4 kí tự'})`}
                       className="min-h-[44px] w-64 rounded-lg border border-slate-300 px-3.5 py-2 font-mono text-[16px] text-slate-900 focus:border-[#0B3B60] focus:outline-none"
                     />
-                    {q.roundingRule && <span className="text-sm text-slate-500">{q.roundingRule}</span>}
+                    {q.roundingRule && <span className="text-[15px] text-slate-500">{q.roundingRule}</span>}
                     {submitted && (
                       <span className="font-mono text-[15px] font-bold text-emerald-700">
                         Đáp án chuẩn: {q.shortAnswerValue} {q.shortAnswerUnit ?? ''}
@@ -450,7 +450,7 @@ export const PracticeReviewHub: React.FC<PracticeReviewHubProps> = ({ navIntent 
   }
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+    <div className="mx-auto w-full min-w-0 max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
       <div className="mb-6 border-b border-slate-200 pb-4">
         <p className="text-[15px] font-semibold text-teal-700">Phân hệ 11 · Luyện tập & Thi thử Tốt nghiệp THPT 2026</p>
         <h1 className="mt-1 text-2xl font-bold text-slate-900 sm:text-3xl">
@@ -462,7 +462,7 @@ export const PracticeReviewHub: React.FC<PracticeReviewHubProps> = ({ navIntent 
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <div className="space-y-5 lg:col-span-8">
+        <div className="min-w-0 space-y-5 lg:col-span-8">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             {(
               [
@@ -517,7 +517,7 @@ export const PracticeReviewHub: React.FC<PracticeReviewHubProps> = ({ navIntent 
                       <button
                         key={String(g)}
                         onClick={() => setGradeFilter(g)}
-                        className={`min-h-[40px] rounded-lg px-3.5 py-1.5 text-sm font-semibold ${
+                        className={`min-h-[40px] rounded-lg px-3.5 py-1.5 text-[15px] font-semibold ${
                           gradeFilter === g
                             ? 'bg-[#0B3B60] text-white'
                             : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
@@ -566,7 +566,7 @@ export const PracticeReviewHub: React.FC<PracticeReviewHubProps> = ({ navIntent 
                   className="flex min-h-[52px] items-center justify-between gap-2 rounded-lg border border-slate-200 px-3.5 py-2.5 text-left text-[15px] hover:border-[#0B3B60] hover:bg-slate-50"
                 >
                   <span className="font-medium text-slate-800">{arch.title}</span>
-                  <span className="shrink-0 font-mono text-sm text-teal-700">
+                  <span className="shrink-0 font-mono text-[15px] text-teal-700">
                     {arch.config.durationMinutes}p
                   </span>
                 </button>
@@ -576,7 +576,7 @@ export const PracticeReviewHub: React.FC<PracticeReviewHubProps> = ({ navIntent 
         </div>
 
         {/* Right: Local Attempt History */}
-        <aside className="lg:col-span-4">
+        <aside className="min-w-0 lg:col-span-4">
           <div className="rounded-xl border border-slate-200 bg-white p-5">
             <h2 className="flex items-center gap-2 text-lg font-bold text-slate-900">
               <Target className="h-5 w-5 text-[#0B3B60]" />
@@ -596,7 +596,7 @@ export const PracticeReviewHub: React.FC<PracticeReviewHubProps> = ({ navIntent 
                         {h.score}/{h.maxScore}
                       </span>
                     </div>
-                    <div className="mt-1 text-xs text-slate-500">
+                    <div className="mt-1 text-[15px] text-slate-500">
                       {h.date} · Thời gian {fmtTime(h.elapsedSec)}
                     </div>
                   </div>

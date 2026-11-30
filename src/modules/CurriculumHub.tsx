@@ -125,7 +125,7 @@ export const CurriculumHub: React.FC<CurriculumHubProps> = ({ initialGrade = 10,
   const activeRegion = VIETNAM_REGIONS_DATA.find((r) => r.id === selectedRegionId) ?? VIETNAM_REGIONS_DATA[0];
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+    <div className="mx-auto w-full min-w-0 max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
       {/* Header & Grade Switcher */}
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-slate-200 pb-4">
         <div>
@@ -194,7 +194,7 @@ export const CurriculumHub: React.FC<CurriculumHubProps> = ({ initialGrade = 10,
             </p>
             <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
               <label className="block">
-                <span className="text-sm font-semibold text-slate-700">Quốc gia / Khu vực A</span>
+                <span className="text-[15px] font-semibold text-slate-700">Quốc gia / Khu vực A</span>
                 <select
                   value={compareA}
                   onChange={(e) => setCompareA(e.target.value)}
@@ -208,7 +208,7 @@ export const CurriculumHub: React.FC<CurriculumHubProps> = ({ initialGrade = 10,
                 </select>
               </label>
               <label className="block">
-                <span className="text-sm font-semibold text-slate-700">Quốc gia / Khu vực B</span>
+                <span className="text-[15px] font-semibold text-slate-700">Quốc gia / Khu vực B</span>
                 <select
                   value={compareB}
                   onChange={(e) => setCompareB(e.target.value)}
@@ -332,7 +332,7 @@ export const CurriculumHub: React.FC<CurriculumHubProps> = ({ initialGrade = 10,
                   <td className="px-4 py-3">{countryA.keyIndustries}</td>
                   <td className="px-4 py-3">{countryB.keyIndustries}</td>
                 </tr>
-                <tr className="bg-slate-50 text-sm text-slate-500">
+                <tr className="bg-slate-50 text-[15px] text-slate-500">
                   <td className="px-4 py-2.5 font-semibold">Nguồn số liệu</td>
                   <td className="px-4 py-2.5">{countryA.source}</td>
                   <td className="px-4 py-2.5">{countryB.source}</td>
@@ -359,7 +359,7 @@ export const CurriculumHub: React.FC<CurriculumHubProps> = ({ initialGrade = 10,
               <div className="flex rounded-lg border border-slate-200 bg-slate-100 p-1">
                 <button
                   onClick={() => setRegionMode('sgk')}
-                  className={`min-h-[38px] rounded-md px-3.5 py-1 text-sm font-semibold ${
+                  className={`min-h-[38px] rounded-md px-3.5 py-1 text-[15px] font-semibold ${
                     regionMode === 'sgk' ? 'bg-white text-[#0B3B60] shadow-sm' : 'text-slate-600'
                   }`}
                 >
@@ -367,7 +367,7 @@ export const CurriculumHub: React.FC<CurriculumHubProps> = ({ initialGrade = 10,
                 </button>
                 <button
                   onClick={() => setRegionMode('update2026')}
-                  className={`min-h-[38px] rounded-md px-3.5 py-1 text-sm font-semibold ${
+                  className={`min-h-[38px] rounded-md px-3.5 py-1 text-[15px] font-semibold ${
                     regionMode === 'update2026' ? 'bg-white text-teal-800 shadow-sm' : 'text-slate-600'
                   }`}
                 >
@@ -381,7 +381,7 @@ export const CurriculumHub: React.FC<CurriculumHubProps> = ({ initialGrade = 10,
                 <button
                   key={reg.id}
                   onClick={() => setSelectedRegionId(reg.id)}
-                  className={`min-h-[42px] rounded-lg px-3.5 py-2 text-sm font-semibold ${
+                  className={`min-h-[42px] rounded-lg px-3.5 py-2 text-[15px] font-semibold ${
                     selectedRegionId === reg.id
                       ? 'bg-[#0B3B60] text-white'
                       : 'border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
@@ -492,14 +492,14 @@ export const CurriculumHub: React.FC<CurriculumHubProps> = ({ initialGrade = 10,
       {subView === 'lessons' && (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           {/* Sidebar: Chapters & Lessons */}
-          <aside className="lg:col-span-4">
+          <aside className="min-w-0 lg:col-span-4">
             <div className="rounded-xl border border-slate-200 bg-white p-3">
               <div className="max-h-[760px] space-y-4 overflow-y-auto pr-1">
                 {chapters.map((ch) => (
                   <div key={ch.chapterNumber}>
-                    <div className="px-2 py-1 text-sm font-bold text-[#0B3B60]">
+                    <div className="px-2 py-1 text-[15px] font-bold text-[#0B3B60]">
                       {ch.chapterTitle}
-                      {ch.isElective && <span className="ml-1.5 text-xs font-semibold text-amber-700">(Chuyên đề)</span>}
+                      {ch.isElective && <span className="ml-1.5 text-[15px] font-semibold text-amber-700">(Chuyên đề)</span>}
                     </div>
                     <div className="mt-1 space-y-1">
                       {ch.lessons.map((lesson) => {
@@ -520,7 +520,7 @@ export const CurriculumHub: React.FC<CurriculumHubProps> = ({ initialGrade = 10,
                             }`}
                           >
                             <span className="leading-snug">
-                              <span className="mr-1.5 font-mono text-sm opacity-80">{lesson.code}:</span>
+                              <span className="mr-1.5 font-mono text-[15px] opacity-80">{lesson.code}:</span>
                               {lesson.title}
                             </span>
                             {done && (
@@ -539,25 +539,25 @@ export const CurriculumHub: React.FC<CurriculumHubProps> = ({ initialGrade = 10,
           </aside>
 
           {/* Main Lesson Detail (All 14 pedagogical fields) */}
-          <section className="space-y-5 lg:col-span-8">
+          <section className="min-w-0 space-y-5 lg:col-span-8">
             {activeLesson && (
               <>
                 <div className="rounded-xl border border-slate-200 bg-white p-6">
                   <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4">
                     <div>
-                      <p className="text-sm font-semibold text-teal-700">
+                      <p className="text-[15px] font-semibold text-teal-700">
                         Địa lí {activeLesson.grade} · {activeLesson.chapterTitle} · {activeLesson.verificationStatus}
                       </p>
                       <h2 className="mt-1 text-2xl font-bold text-slate-900">
                         {activeLesson.code}. {activeLesson.title}
                       </h2>
-                      <p className="mt-1 text-sm text-slate-500">
+                      <p className="mt-1 text-[15px] text-slate-500">
                         Bộ sách: {activeLesson.textbookSeries}
                       </p>
                     </div>
                     <button
                       onClick={markLessonCompleted}
-                      className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-4 py-2 text-sm font-semibold ${
+                      className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-4 py-2 text-[15px] font-semibold ${
                         progressMap[activeLesson.id]?.completed
                           ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
                           : 'bg-slate-100 text-slate-800 hover:bg-slate-200'
@@ -605,7 +605,7 @@ export const CurriculumHub: React.FC<CurriculumHubProps> = ({ initialGrade = 10,
                       >
                         <div className="flex items-center justify-between gap-2">
                           <h4 className="text-[16px] font-bold text-slate-900">{sec.heading}</h4>
-                          <span className="text-xs font-semibold text-slate-500">
+                          <span className="text-[15px] font-semibold text-slate-500">
                             {sec.isExtension ? 'Kiến thức mở rộng' : 'Chuẩn SGK'}
                           </span>
                         </div>
@@ -709,7 +709,7 @@ export const CurriculumHub: React.FC<CurriculumHubProps> = ({ initialGrade = 10,
                       <strong className="text-slate-900">Bài tập vận dụng thực tiễn:</strong>{' '}
                       {activeLesson.applicationExercise}
                     </p>
-                    <p className="text-xs text-slate-500 pt-1 border-t border-slate-200">
+                    <p className="text-[15px] text-slate-500 pt-1 border-t border-slate-200">
                       Nguồn tham chiếu: {activeLesson.sourceReference}
                     </p>
                   </div>
@@ -752,7 +752,7 @@ export const CurriculumHub: React.FC<CurriculumHubProps> = ({ initialGrade = 10,
                             })}
                           </div>
                           {quizSubmitted && (
-                            <p className="mt-3 rounded-lg bg-slate-50 p-3 text-sm text-slate-700">
+                            <p className="mt-3 rounded-lg bg-slate-50 p-3 text-[15px] text-slate-700">
                               <strong>Giải thích:</strong> {q.explanation}
                             </p>
                           )}

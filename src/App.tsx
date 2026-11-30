@@ -69,10 +69,10 @@ export default function App() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#F5F8FC] text-[#172B4D]">
+    <div className="flex min-h-screen w-full min-w-0 flex-col bg-[#F5F8FC] text-[#172B4D]">
       <Header currentRoute={route} onNavigate={handleNavigate} />
 
-      <main className="flex-1">
+      <main className="min-w-0 w-full flex-1">
         {!dbReady ? (
           <div className="mx-auto flex max-w-xl flex-col items-center justify-center px-4 py-24 text-center">
             <div className="h-10 w-10 animate-spin rounded-full border-4 border-slate-200 border-t-[#0B3954]" />

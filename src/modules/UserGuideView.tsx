@@ -101,7 +101,7 @@ export const UserGuideView: React.FC = () => {
   };
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 space-y-6">
+    <div className="mx-auto w-full min-w-0 max-w-7xl px-4 py-6 sm:px-6 lg:px-8 space-y-6">
       <div className="border-b border-slate-200 pb-4">
         <p className="text-[15px] font-semibold text-teal-700">
           Phân hệ 24 & 25 · Hướng dẫn sử dụng, Cài đặt PWA Offline & Theo dõi Hoàn thiện
@@ -137,14 +137,14 @@ export const UserGuideView: React.FC = () => {
 
       {/* Offline Package Manager & PWA Install Instructions */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <div className="rounded-xl border border-slate-200 bg-white p-5 lg:col-span-7">
+        <div className="min-w-0 rounded-xl border border-slate-200 bg-white p-5 lg:col-span-7">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="flex items-center gap-2 text-lg font-bold text-slate-900">
                 <HardDrive className="h-5 w-5 text-[#0B3B60]" />
                 Quản lí Học liệu Offline (OfflineManager)
               </h2>
-              <p className="text-sm text-slate-600">
+              <p className="text-[15px] text-slate-600">
                 Trạng thái mạng:{' '}
                 <strong className={isOnline ? 'text-emerald-700' : 'text-amber-700'}>
                   {isOnline ? 'Đang trực tuyến' : 'Đang ngoại tuyến (Offline)'}
@@ -156,14 +156,14 @@ export const UserGuideView: React.FC = () => {
               {isOnline ? <Wifi className="h-5 w-5 text-emerald-600" /> : <WifiOff className="h-5 w-5 text-amber-600" />}
               <button
                 onClick={handleSyncOfflineShell}
-                className="inline-flex min-h-[42px] items-center gap-1.5 rounded-lg bg-[#0B3B60] px-3.5 py-1.5 text-sm font-semibold text-white hover:bg-[#092d4a]"
+                className="inline-flex min-h-[42px] items-center gap-1.5 rounded-lg bg-[#0B3B60] px-3.5 py-1.5 text-[15px] font-semibold text-white hover:bg-[#092d4a]"
               >
                 <RefreshCw className="h-4 w-4" />
                 Cập nhật gói offline
               </button>
               <button
                 onClick={handleClearCache}
-                className="inline-flex min-h-[42px] items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                className="inline-flex min-h-[42px] items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-[15px] font-semibold text-slate-700 hover:bg-slate-50"
               >
                 <Trash2 className="h-4 w-4" />
                 Dọn cache
@@ -172,7 +172,7 @@ export const UserGuideView: React.FC = () => {
           </div>
 
           {offlineMsg && (
-            <div className="mt-3 rounded-lg bg-sky-50 p-3 text-sm font-medium text-[#0B3B60]">{offlineMsg}</div>
+            <div className="mt-3 rounded-lg bg-sky-50 p-3 text-[15px] font-medium text-[#0B3B60]">{offlineMsg}</div>
           )}
 
           <div className="mt-4 space-y-2">
@@ -183,12 +183,12 @@ export const UserGuideView: React.FC = () => {
               >
                 <div>
                   <div className="font-semibold text-slate-900">{pkg.label}</div>
-                  <div className="text-xs text-slate-500">
+                  <div className="text-[15px] text-slate-500">
                     Ước tính: {pkg.sizeKB > 0 ? `${pkg.sizeKB} KB` : 'Yêu cầu máy chủ trực tuyến'}
                   </div>
                 </div>
                 <span
-                  className={`text-sm font-bold ${
+                  className={`text-[15px] font-bold ${
                     pkg.status === 'Sẵn sàng offline' ? 'text-emerald-700' : 'text-amber-700'
                   }`}
                 >
@@ -200,7 +200,7 @@ export const UserGuideView: React.FC = () => {
         </div>
 
         {/* PWA Installation Guide for all platforms */}
-        <div className="rounded-xl border border-slate-200 bg-white p-5 lg:col-span-5">
+        <div className="min-w-0 rounded-xl border border-slate-200 bg-white p-5 lg:col-span-5">
           <h2 className="flex items-center gap-2 text-lg font-bold text-slate-900">
             <Smartphone className="h-5 w-5 text-teal-700" />
             Cài đặt App dùng Offline (Windows · macOS · Android · iOS)
@@ -242,7 +242,7 @@ export const UserGuideView: React.FC = () => {
               <HelpCircle className="h-5 w-5 text-[#0B3B60]" />
               Tra cứu Hướng dẫn & Bảng Theo dõi Hoàn thiện Đủ 25 Phân hệ
             </h2>
-            <p className="text-sm text-slate-600">
+            <p className="text-[15px] text-slate-600">
               Nhấp từng phân hệ để xem hướng dẫn thao tác chi tiết và trạng thái kiểm thử minh bạch.
             </p>
           </div>
@@ -258,16 +258,16 @@ export const UserGuideView: React.FC = () => {
                   className="flex min-h-[44px] w-full items-center justify-between gap-3 text-left"
                 >
                   <div className="flex items-center gap-3">
-                    <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-slate-100 font-mono text-sm font-bold text-[#0B3954]">
+                    <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-slate-100 font-mono text-[15px] font-bold text-[#0B3954]">
                       {item.num}
                     </span>
                     <div>
                       <div className="text-[15px] font-bold text-[#172B4D]">{item.title}</div>
-                      <div className="text-sm text-[#50607A]">{item.summary}</div>
+                      <div className="text-[15px] text-[#50607A]">{item.summary}</div>
                     </div>
                   </div>
                   <div className="flex shrink-0 items-center gap-3">
-                    <span className="text-sm font-bold text-[#087F73]">{item.status}</span>
+                    <span className="text-[15px] font-bold text-[#087F73]">{item.status}</span>
                     {isOpen ? <ChevronUp className="h-4 w-4 text-slate-500" /> : <ChevronDown className="h-4 w-4 text-slate-500" />}
                   </div>
                 </button>
@@ -280,7 +280,7 @@ export const UserGuideView: React.FC = () => {
                       ))}
                     </ul>
                     {item.note && (
-                      <p className="mt-2 text-sm font-medium text-amber-800">Lưu ý minh bạch: {item.note}</p>
+                      <p className="mt-2 text-[15px] font-medium text-amber-800">Lưu ý minh bạch: {item.note}</p>
                     )}
                   </div>
                 )}

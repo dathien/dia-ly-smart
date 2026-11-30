@@ -150,7 +150,7 @@ export const HomePage: React.FC<HomePageProps> = ({ reducedMotion, onNavigate })
       {/* ==================== HERO BANNER WITH REAL 3D EARTH GLOBE ==================== */}
       <section className="relative overflow-hidden border-b border-slate-200 bg-gradient-to-br from-[#07263f] via-[#0B3B60] to-[#0c4a6e] text-white">
         <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-7 px-4 py-8 sm:px-6 lg:grid-cols-12 lg:px-8 lg:py-11">
-          <div className="lg:col-span-7">
+          <div className="min-w-0 lg:col-span-7">
             <h1 className="text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-4xl lg:text-5xl">
               GEO SMART 2D & 3D
             </h1>
@@ -166,29 +166,29 @@ export const HomePage: React.FC<HomePageProps> = ({ reducedMotion, onNavigate })
                 onClick={() => onNavigate('curriculum', 12)}
                 className="inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-teal-500 px-6 py-3 text-[16px] font-bold text-slate-950 transition-colors hover:bg-teal-400"
               >
-                <Compass className="h-5 w-5" />
+                <Compass className="h-5 w-5 shrink-0" />
                 Khám phá ngay
-                <ArrowRight className="h-5 w-5" />
+                <ArrowRight className="h-5 w-5 shrink-0" />
               </button>
               <button
                 onClick={() => onNavigate('simulations')}
                 className="inline-flex min-h-[48px] items-center gap-2 rounded-xl border border-sky-300/60 bg-white/10 px-6 py-3 text-[16px] font-bold text-white transition-colors hover:bg-white/20"
               >
-                <Layers className="h-5 w-5" />
+                <Layers className="h-5 w-5 shrink-0" />
                 Xem mô phỏng 2D & 3D
               </button>
               <button
                 onClick={() => onNavigate('atlas')}
                 className="inline-flex min-h-[48px] items-center gap-2 rounded-xl border border-sky-200/50 bg-sky-500/20 px-5 py-3 text-[16px] font-semibold text-white transition-colors hover:bg-sky-500/30"
               >
-                <MapIcon className="h-5 w-5" />
+                <MapIcon className="h-5 w-5 shrink-0" />
                 Bản đồ 2D/3D Việt Nam
               </button>
               <button
                 onClick={() => onNavigate('exam-studio')}
                 className="inline-flex min-h-[48px] items-center gap-2 rounded-xl border border-amber-300/50 bg-amber-500/15 px-5 py-3 text-[16px] font-semibold text-amber-100 transition-colors hover:bg-amber-500/25"
               >
-                <ClipboardList className="h-5 w-5" />
+                <ClipboardList className="h-5 w-5 shrink-0" />
                 Tạo đề & Trộn đề 2026
               </button>
             </div>
@@ -204,7 +204,7 @@ export const HomePage: React.FC<HomePageProps> = ({ reducedMotion, onNavigate })
             </div>
           </div>
 
-          <div className="lg:col-span-5">
+          <div className="min-w-0 lg:col-span-5">
             <div className="relative mx-auto h-[320px] w-full max-w-[430px] overflow-hidden sm:h-[360px]">
               <HeroGlobe3D reducedMotion={reducedMotion} />
             </div>

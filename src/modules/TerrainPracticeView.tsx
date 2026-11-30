@@ -395,10 +395,10 @@ export const TerrainPracticeView: React.FC = () => {
 
       {/* 2D Contour Map & Synchronized 3D DEM Mesh */}
       <div className="grid gap-6 lg:grid-cols-2">
-        <section className="rounded-xl border border-slate-200 bg-white p-4">
-          <div className="mb-2 flex items-center justify-between">
+        <section className="min-w-0 rounded-xl border border-slate-200 bg-white p-4">
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-[17px] font-bold text-[#0B3B60]">Bản đồ Đường đồng mức 2D (Kéo để vẽ lát cắt A → B)</h2>
-            <span className="font-mono text-[14px] text-slate-600">Khối 20 × 20 km</span>
+            <span className="font-mono text-[15px] text-slate-600">Khối 20 × 20 km</span>
           </div>
           <canvas
             ref={canvas2DRef}
@@ -416,31 +416,35 @@ export const TerrainPracticeView: React.FC = () => {
             }}
             onMouseUp={() => setIsDragging(false)}
             onMouseLeave={() => setIsDragging(false)}
-            className="h-[360px] w-full cursor-crosshair rounded-lg border border-slate-300"
+            className="h-[320px] w-full cursor-crosshair rounded-lg border border-slate-300 sm:h-[360px]"
           />
         </section>
 
-        <section className="rounded-xl border border-slate-200 bg-white p-4">
-          <div className="mb-2 flex items-center justify-between">
+        <section className="min-w-0 rounded-xl border border-slate-200 bg-white p-4">
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-[17px] font-bold text-[#0F766E]">Mô hình Địa hình 3D DEM (Phóng đại {exaggeration.toFixed(1)}×)</h2>
-            <span className="text-[14px] text-slate-600">Kéo xoay 360°</span>
+            <span className="text-[15px] text-slate-600">Kéo xoay 360°</span>
           </div>
-          <div ref={mount3DRef} className="h-[360px] w-full overflow-hidden rounded-lg border border-slate-300" />
+          <div ref={mount3DRef} className="h-[320px] w-full overflow-hidden rounded-lg border border-slate-300 sm:h-[360px]" />
         </section>
       </div>
 
       {/* Elevation Cross-Section Profile + 3 Distance Distinction */}
-      <section className="rounded-xl border border-slate-200 bg-white p-6">
+      <section className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 sm:p-6">
         <h2 className="text-[18px] font-bold text-[#0F1E2E]">Lát cắt địa hình A → B & Phân tích độ dốc, khoảng cách</h2>
 
-        <div className="mt-4 overflow-x-auto">
-          <svg viewBox="0 0 760 220" className="h-[220px] w-full min-w-[540px] rounded-lg border border-slate-200 bg-slate-50">
+        <div className="mt-4">
+          <svg
+            viewBox="0 0 760 220"
+            preserveAspectRatio="xMidYMid meet"
+            className="h-auto min-h-[160px] max-h-[240px] w-full rounded-lg border border-slate-200 bg-slate-50"
+          >
             {[0, 500, 1000, 1500, 2000, 2500].map((h) => {
               const y = 185 - (h / 2600) * 155;
               return (
                 <g key={h}>
                   <line x1={55} y1={y} x2={735} y2={y} stroke="#CBD5E1" strokeDasharray="4 4" />
-                  <text x={48} y={y + 4} textAnchor="end" fill="#475569" fontSize={12}>
+                  <text x={48} y={y + 4} textAnchor="end" fill="#475569" fontSize={13}>
                     {h}m
                   </text>
                 </g>
@@ -472,33 +476,33 @@ export const TerrainPracticeView: React.FC = () => {
         </div>
 
         {/* Strict distinction between Map Distance, Surface Distance, and 3D Spatial Distance */}
-        <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
           <div className="rounded-lg bg-slate-50 p-3.5">
-            <div className="text-[14px] text-slate-600">Khoảng cách trên bản đồ (Hình chiếu bằng)</div>
+            <div className="text-[15px] text-slate-600">Khoảng cách trên bản đồ (Hình chiếu bằng)</div>
             <div className="mt-1 font-mono text-[20px] font-bold tabular-nums text-[#0B3B60]">
               {profileAnalysis.planimetricKm.toFixed(2)} km
             </div>
           </div>
           <div className="rounded-lg bg-slate-50 p-3.5">
-            <div className="text-[14px] text-slate-600">Khoảng cách bề mặt địa hình (Theo sườn)</div>
+            <div className="text-[15px] text-slate-600">Khoảng cách bề mặt địa hình (Theo sườn)</div>
             <div className="mt-1 font-mono text-[20px] font-bold tabular-nums text-[#9A5B25]">
               {profileAnalysis.surfaceKm.toFixed(2)} km
             </div>
           </div>
           <div className="rounded-lg bg-slate-50 p-3.5">
-            <div className="text-[14px] text-slate-600">Khoảng cách không gian 3D (Đường chim bay)</div>
+            <div className="text-[15px] text-slate-600">Khoảng cách không gian 3D (Đường chim bay)</div>
             <div className="mt-1 font-mono text-[20px] font-bold tabular-nums text-[#0F766E]">
               {profileAnalysis.spatial3DKm.toFixed(2)} km
             </div>
           </div>
           <div className="rounded-lg bg-slate-50 p-3.5">
-            <div className="text-[14px] text-slate-600">Độ cao lớn nhất / Độ dốc cực đại</div>
+            <div className="text-[15px] text-slate-600">Độ cao lớn nhất / Độ dốc cực đại</div>
             <div className="mt-1 font-mono text-[19px] font-bold tabular-nums text-slate-900">
               {profileAnalysis.maxElev} m · {profileAnalysis.maxSlopeDeg.toFixed(1)}°
             </div>
           </div>
           <div className="rounded-lg bg-slate-50 p-3.5">
-            <div className="text-[14px] text-slate-600">Hướng sườn (Aspect) tại trung điểm</div>
+            <div className="text-[15px] text-slate-600">Hướng sườn (Aspect) tại trung điểm</div>
             <div className="mt-1 text-[19px] font-bold text-[#0B3B60]">{profileAnalysis.aspectName}</div>
           </div>
         </div>

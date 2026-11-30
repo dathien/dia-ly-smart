@@ -474,7 +474,7 @@ export const HeroGlobe3D: React.FC<{ reducedMotion?: boolean }> = ({ reducedMoti
         className="h-full min-h-[340px] w-full cursor-grab overflow-hidden active:cursor-grabbing"
         aria-label="Quả địa cầu 3D tương tác xoay 360 độ"
       />
-      <p className="pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-md bg-slate-950/65 px-3 py-1 text-[13px] text-sky-100">
+      <p className="pointer-events-none absolute bottom-2 left-1/2 w-[calc(100%-16px)] max-w-[390px] -translate-x-1/2 rounded-md bg-slate-950/75 px-3 py-1 text-center text-[15px] leading-snug text-sky-100">
         Kéo chuột để xoay quả địa cầu 3D · Đánh dấu tọa độ Việt Nam
       </p>
     </div>

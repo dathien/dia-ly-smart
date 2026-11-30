@@ -544,7 +544,7 @@ export const ExamStudioHub: React.FC<ExamStudioHubProps> = ({ navIntent }) => {
   ];
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+    <div className="mx-auto w-full min-w-0 max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
       {/* Header & Top Navigation Tabs */}
       <div className="mb-6 border-b border-slate-200 pb-4">
         <div className="flex flex-wrap items-end justify-between gap-4">
@@ -699,7 +699,7 @@ export const ExamStudioHub: React.FC<ExamStudioHubProps> = ({ navIntent }) => {
                   className="flex flex-col justify-between rounded-xl border border-slate-200 bg-slate-50/60 p-4"
                 >
                   <div>
-                    <div className="text-sm font-semibold text-teal-700">
+                    <div className="text-[15px] font-semibold text-teal-700">
                       Địa lí {arch.config.grade} · {arch.config.durationMinutes} phút · {arch.questions.length} câu ·{' '}
                       {arch.variants.length} mã đề
                     </div>
@@ -708,13 +708,13 @@ export const ExamStudioHub: React.FC<ExamStudioHubProps> = ({ navIntent }) => {
                   <div className="mt-3 flex flex-wrap gap-2">
                     <button
                       onClick={() => loadArchiveIntoWizard(arch, 1)}
-                      className="min-h-[40px] flex-1 rounded-lg bg-[#0B3B60] px-3 py-1.5 text-sm font-semibold text-white hover:bg-[#092d4a]"
+                      className="min-h-[40px] flex-1 rounded-lg bg-[#0B3B60] px-3 py-1.5 text-[15px] font-semibold text-white hover:bg-[#092d4a]"
                     >
                       Mở chỉnh sửa
                     </button>
                     <button
                       onClick={() => exportCompleteExamZip(arch)}
-                      className="inline-flex min-h-[40px] items-center gap-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-semibold text-slate-700 hover:bg-slate-100"
+                      className="inline-flex min-h-[40px] items-center gap-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-[15px] font-semibold text-slate-700 hover:bg-slate-100"
                     >
                       <FileArchive className="h-4 w-4" />
                       ZIP
@@ -738,7 +738,7 @@ export const ExamStudioHub: React.FC<ExamStudioHubProps> = ({ navIntent }) => {
                   <button
                     key={s.n}
                     onClick={() => setStep(s.n)}
-                    className={`min-h-[42px] rounded-lg px-3 py-1.5 text-sm font-semibold transition-colors ${
+                    className={`min-h-[42px] rounded-lg px-3 py-1.5 text-[15px] font-semibold transition-colors ${
                       step === s.n
                         ? 'bg-[#0B3B60] text-white'
                         : step > s.n
@@ -752,7 +752,7 @@ export const ExamStudioHub: React.FC<ExamStudioHubProps> = ({ navIntent }) => {
               </div>
               <button
                 onClick={saveCurrentArchive}
-                className="inline-flex min-h-[42px] items-center gap-1.5 rounded-lg bg-teal-700 px-4 py-1.5 text-sm font-semibold text-white hover:bg-teal-800"
+                className="inline-flex min-h-[42px] items-center gap-1.5 rounded-lg bg-teal-700 px-4 py-1.5 text-[15px] font-semibold text-white hover:bg-teal-800"
               >
                 <Save className="h-4 w-4" />
                 Lưu hồ sơ
@@ -770,7 +770,7 @@ export const ExamStudioHub: React.FC<ExamStudioHubProps> = ({ navIntent }) => {
                     <button
                       key={p.id}
                       onClick={() => startFreshExam(p.id)}
-                      className="min-h-[40px] rounded-lg border border-sky-200 bg-sky-50 px-3 py-1.5 text-sm font-semibold text-[#0B3B60] hover:bg-sky-100"
+                      className="min-h-[40px] rounded-lg border border-sky-200 bg-sky-50 px-3 py-1.5 text-[15px] font-semibold text-[#0B3B60] hover:bg-sky-100"
                     >
                       Mẫu: {p.examType}
                     </button>
@@ -780,7 +780,7 @@ export const ExamStudioHub: React.FC<ExamStudioHubProps> = ({ navIntent }) => {
 
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
                 <label className="block md:col-span-2">
-                  <span className="text-sm font-semibold text-slate-700">Tên hồ sơ đề kiểm tra</span>
+                  <span className="text-[15px] font-semibold text-slate-700">Tên hồ sơ đề kiểm tra</span>
                   <input
                     type="text"
                     value={examTitle}
@@ -789,7 +789,7 @@ export const ExamStudioHub: React.FC<ExamStudioHubProps> = ({ navIntent }) => {
                   />
                 </label>
                 <label className="block">
-                  <span className="text-sm font-semibold text-slate-700">Khối lớp</span>
+                  <span className="text-[15px] font-semibold text-slate-700">Khối lớp</span>
                   <select
                     value={config.grade}
                     onChange={(e) => setConfig({ ...config, grade: Number(e.target.value) as GradeLevel })}
@@ -802,7 +802,7 @@ export const ExamStudioHub: React.FC<ExamStudioHubProps> = ({ navIntent }) => {
                 </label>
 
                 <label className="block">
-                  <span className="text-sm font-semibold text-slate-700">Trường / Sở GD&ĐT</span>
+                  <span className="text-[15px] font-semibold text-slate-700">Trường / Sở GD&ĐT</span>
                   <input
                     type="text"
                     value={config.schoolName}
@@ -811,7 +811,7 @@ export const ExamStudioHub: React.FC<ExamStudioHubProps> = ({ navIntent }) => {
                   />
                 </label>
                 <label className="block">
-                  <span className="text-sm font-semibold text-slate-700">Tổ chuyên môn</span>
+                  <span className="text-[15px] font-semibold text-slate-700">Tổ chuyên môn</span>
                   <input
                     type="text"
                     value={config.departmentName}
@@ -820,7 +820,7 @@ export const ExamStudioHub: React.FC<ExamStudioHubProps> = ({ navIntent }) => {
                   />
                 </label>
                 <label className="block">
-                  <span className="text-sm font-semibold text-slate-700">Năm học</span>
+                  <span className="text-[15px] font-semibold text-slate-700">Năm học</span>
                   <input
                     type="text"
                     value={config.schoolYear}
@@ -830,7 +830,7 @@ export const ExamStudioHub: React.FC<ExamStudioHubProps> = ({ navIntent }) => {
                 </label>
 
                 <label className="block">
-                  <span className="text-sm font-semibold text-slate-700">Loại kì kiểm tra</span>
+                  <span className="text-[15px] font-semibold text-slate-700">Loại kì kiểm tra</span>
                   <select
                     value={config.examType}
                     onChange={(e) => setConfig({ ...config, examType: e.target.value as ExamConfig['examType'] })}
@@ -847,7 +847,7 @@ export const ExamStudioHub: React.FC<ExamStudioHubProps> = ({ navIntent }) => {
                   </select>
                 </label>
                 <label className="block">
-                  <span className="text-sm font-semibold text-slate-700">Thời gian làm bài (phút)</span>
+                  <span className="text-[15px] font-semibold text-slate-700">Thời gian làm bài (phút)</span>
                   <input
                     type="number"
                     min={10}
@@ -858,7 +858,7 @@ export const ExamStudioHub: React.FC<ExamStudioHubProps> = ({ navIntent }) => {
                   />
                 </label>
                 <label className="block">
-                  <span className="text-sm font-semibold text-slate-700">Tiêu chuẩn áp dụng</span>
+                  <span className="text-[15px] font-semibold text-slate-700">Tiêu chuẩn áp dụng</span>
                   <select
                     value={config.standardId}
                     onChange={(e) => setConfig({ ...config, standardId: e.target.value })}
@@ -898,7 +898,7 @@ export const ExamStudioHub: React.FC<ExamStudioHubProps> = ({ navIntent }) => {
                   <h2 className="text-xl font-bold text-slate-900">
                     Bước 2/7 · Ma trận đề kiểm tra (Chuẩn CV 7991 & THPT 2026)
                   </h2>
-                  <p className="text-sm text-slate-600">
+                  <p className="text-[15px] text-slate-600">
                     Tổng: <strong>{matrixSummary.totalQuestions} câu</strong> ({matrixSummary.totalResponseItems} lệnh hỏi) ·{' '}
                     <strong>{matrixSummary.totalPoints} điểm</strong> · Tỉ lệ Biết {matrixSummary.byLevel.bietPct}% · Hiểu{' '}
                     {matrixSummary.byLevel.hieuPct}% · Vận dụng {matrixSummary.byLevel.vanDungPct}%
@@ -927,7 +927,7 @@ export const ExamStudioHub: React.FC<ExamStudioHubProps> = ({ navIntent }) => {
                         },
                       ]);
                     }}
-                    className="inline-flex min-h-[42px] items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 text-sm font-semibold text-slate-800 hover:bg-slate-50"
+                    className="inline-flex min-h-[42px] items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 text-[15px] font-semibold text-slate-800 hover:bg-slate-50"
                   >
                     <Plus className="h-4 w-4" />
                     Thêm dòng ma trận
@@ -938,14 +938,14 @@ export const ExamStudioHub: React.FC<ExamStudioHubProps> = ({ navIntent }) => {
                         setMatrixRows(buildMatrixFromQuestions(examQuestions));
                         notify('Đã đồng bộ ngược Ma trận từ danh sách câu hỏi hiện có.');
                       }}
-                      className="min-h-[42px] rounded-lg border border-teal-300 bg-teal-50 px-3.5 py-1.5 text-sm font-semibold text-teal-900 hover:bg-teal-100"
+                      className="min-h-[42px] rounded-lg border border-teal-300 bg-teal-50 px-3.5 py-1.5 text-[15px] font-semibold text-teal-900 hover:bg-teal-100"
                     >
                       Đồng bộ ngược từ Đề gốc
                     </button>
                   )}
                   <button
                     onClick={() => setFullscreenMatrix((v) => !v)}
-                    className="inline-flex min-h-[42px] items-center gap-1.5 rounded-lg border border-slate-300 bg-slate-50 px-3.5 py-1.5 text-sm font-semibold text-slate-700 hover:bg-slate-100"
+                    className="inline-flex min-h-[42px] items-center gap-1.5 rounded-lg border border-slate-300 bg-slate-50 px-3.5 py-1.5 text-[15px] font-semibold text-slate-700 hover:bg-slate-100"
                   >
                     {fullscreenMatrix ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
                     {fullscreenMatrix ? 'Thu gọn' : 'Xem toàn màn hình'}
@@ -954,7 +954,7 @@ export const ExamStudioHub: React.FC<ExamStudioHubProps> = ({ navIntent }) => {
               </div>
 
               {matrixSummary.warnings.length > 0 && (
-                <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900 space-y-1">
+                <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-[15px] text-amber-900 space-y-1">
                   {matrixSummary.warnings.map((w, i) => (
                     <div key={i} className="flex items-start gap-2">
                       <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
@@ -966,7 +966,7 @@ export const ExamStudioHub: React.FC<ExamStudioHubProps> = ({ navIntent }) => {
 
               {/* Horizontally scrollable matrix table */}
               <div className="overflow-x-auto rounded-lg border border-slate-200">
-                <table className="min-w-[1060px] w-full border-collapse text-sm">
+                <table className="min-w-[1060px] w-full border-collapse text-[15px]">
                   <thead>
                     <tr className="bg-slate-100 text-slate-800">
                       <th rowSpan={2} className="border border-slate-200 px-2 py-2 text-center w-10">TT</th>
@@ -979,7 +979,7 @@ export const ExamStudioHub: React.FC<ExamStudioHubProps> = ({ navIntent }) => {
                       <th rowSpan={2} className="border border-slate-200 px-2 py-2 text-center">Điểm</th>
                       <th rowSpan={2} className="border border-slate-200 px-2 py-2 text-center w-10">Xóa</th>
                     </tr>
-                    <tr className="bg-slate-50 text-xs font-semibold text-slate-600">
+                    <tr className="bg-slate-50 text-[15px] font-semibold text-slate-600">
                       <th className="border border-slate-200 px-1 py-1">Biết</th>
                       <th className="border border-slate-200 px-1 py-1">Hiểu</th>
                       <th className="border border-slate-200 px-1 py-1">VD</th>
@@ -1007,7 +1007,7 @@ export const ExamStudioHub: React.FC<ExamStudioHubProps> = ({ navIntent }) => {
                           max={20}
                           value={val}
                           onChange={(e) => onChange(Math.max(0, Number(e.target.value) || 0))}
-                          className="w-11 rounded border border-slate-200 px-1 py-1 text-center font-mono text-sm"
+                          className="w-11 rounded border border-slate-200 px-1 py-1 text-center font-mono text-[15px]"
                         />
                       );
                       return (
@@ -1018,7 +1018,7 @@ export const ExamStudioHub: React.FC<ExamStudioHubProps> = ({ navIntent }) => {
                               type="text"
                               value={row.chapter}
                               onChange={(e) => updateRow({ chapter: e.target.value })}
-                              className="w-full rounded border border-slate-200 px-2 py-1 text-sm"
+                              className="w-full rounded border border-slate-200 px-2 py-1 text-[15px]"
                             />
                           </td>
                           <td className="border border-slate-200 px-2 py-1.5">
@@ -1026,7 +1026,7 @@ export const ExamStudioHub: React.FC<ExamStudioHubProps> = ({ navIntent }) => {
                               type="text"
                               value={row.knowledgeUnit}
                               onChange={(e) => updateRow({ knowledgeUnit: e.target.value })}
-                              className="w-full rounded border border-slate-200 px-2 py-1 text-sm"
+                              className="w-full rounded border border-slate-200 px-2 py-1 text-[15px]"
                             />
                           </td>
                           <td className="border border-slate-200 p-1 text-center">
@@ -1140,7 +1140,7 @@ export const ExamStudioHub: React.FC<ExamStudioHubProps> = ({ navIntent }) => {
                 </div>
                 <button
                   onClick={() => exportMatrixWord(currentArchiveObj, 'spec')}
-                  className="inline-flex min-h-[42px] items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-4 py-1.5 text-sm font-semibold text-slate-800 hover:bg-slate-50"
+                  className="inline-flex min-h-[42px] items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-4 py-1.5 text-[15px] font-semibold text-slate-800 hover:bg-slate-50"
                 >
                   <Download className="h-4 w-4" />
                   Xuất Bản đặc tả (Word ngang)
@@ -1154,14 +1154,14 @@ export const ExamStudioHub: React.FC<ExamStudioHubProps> = ({ navIntent }) => {
                       <div className="font-bold text-slate-900">
                         {idx + 1}. {row.chapter} — {row.knowledgeUnit}
                       </div>
-                      <div className="font-mono text-sm text-teal-700">
+                      <div className="font-mono text-[15px] text-teal-700">
                         MCQ: {row.mcq.biet + row.mcq.hieu + row.mcq.vanDung} · Đ/S: {row.tfQuestions} câu · TLN:{' '}
                         {row.shortAnswer.biet + row.shortAnswer.hieu + row.shortAnswer.vanDung} · TL:{' '}
                         {row.essay.biet + row.essay.hieu + row.essay.vanDung} ({computeRowPoints(row, config)}đ)
                       </div>
                     </div>
                     <label className="mt-2 block">
-                      <span className="text-sm font-semibold text-slate-600">Yêu cầu cần đạt (Theo CT GDPT 2018):</span>
+                      <span className="text-[15px] font-semibold text-slate-600">Yêu cầu cần đạt (Theo CT GDPT 2018):</span>
                       <textarea
                         rows={2}
                         value={row.requiredOutcome}
@@ -1214,7 +1214,7 @@ export const ExamStudioHub: React.FC<ExamStudioHubProps> = ({ navIntent }) => {
                     <button
                       key={m.id}
                       onClick={() => setCreationMethod(m.id)}
-                      className={`min-h-[46px] rounded-lg border px-3 py-2 text-left text-sm font-semibold transition-colors ${
+                      className={`min-h-[46px] rounded-lg border px-3 py-2 text-left text-[15px] font-semibold transition-colors ${
                         creationMethod === m.id
                           ? 'border-[#0B3B60] bg-[#0B3B60] text-white'
                           : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
@@ -1255,7 +1255,7 @@ export const ExamStudioHub: React.FC<ExamStudioHubProps> = ({ navIntent }) => {
                       <select
                         value={String(bankGrade)}
                         onChange={(e) => setBankGrade(e.target.value === 'all' ? 'all' : (Number(e.target.value) as GradeLevel))}
-                        className="min-h-[42px] rounded-lg border border-slate-300 bg-white px-3 text-sm"
+                        className="min-h-[42px] rounded-lg border border-slate-300 bg-white px-3 text-[15px]"
                       >
                         <option value="all">Mọi lớp</option>
                         <option value="10">Lớp 10</option>
@@ -1269,7 +1269,7 @@ export const ExamStudioHub: React.FC<ExamStudioHubProps> = ({ navIntent }) => {
                         return (
                           <div
                             key={q.id}
-                            className="flex items-center justify-between gap-3 rounded-lg border border-slate-200 p-3 text-sm"
+                            className="flex items-center justify-between gap-3 rounded-lg border border-slate-200 p-3 text-[15px]"
                           >
                             <div>
                               <span className="font-semibold text-teal-700">
@@ -1280,7 +1280,7 @@ export const ExamStudioHub: React.FC<ExamStudioHubProps> = ({ navIntent }) => {
                             <button
                               disabled={already}
                               onClick={() => markVariantsStale([...examQuestions, q])}
-                              className="min-h-[40px] shrink-0 rounded-lg bg-[#0B3B60] px-3.5 py-1.5 text-sm font-semibold text-white hover:bg-[#092d4a] disabled:bg-slate-200 disabled:text-slate-500"
+                              className="min-h-[40px] shrink-0 rounded-lg bg-[#0B3B60] px-3.5 py-1.5 text-[15px] font-semibold text-white hover:bg-[#092d4a] disabled:bg-slate-200 disabled:text-slate-500"
                             >
                               {already ? 'Đã chọn' : '+ Thêm vào đề'}
                             </button>
@@ -1301,7 +1301,7 @@ export const ExamStudioHub: React.FC<ExamStudioHubProps> = ({ navIntent }) => {
                           const t = e.target.value as QuestionType;
                           setDraftQ({ ...draftQ, type: t, points: t === 'true_false' ? 1 : t === 'essay' ? 1.5 : 0.25 });
                         }}
-                        className="min-h-[42px] rounded-lg border border-slate-300 bg-white px-3 text-sm"
+                        className="min-h-[42px] rounded-lg border border-slate-300 bg-white px-3 text-[15px]"
                       >
                         <option value="mcq">Nhiều lựa chọn (MCQ)</option>
                         <option value="true_false">Đúng – Sai (4 ý)</option>
@@ -1311,7 +1311,7 @@ export const ExamStudioHub: React.FC<ExamStudioHubProps> = ({ navIntent }) => {
                       <select
                         value={draftQ.level}
                         onChange={(e) => setDraftQ({ ...draftQ, level: e.target.value as CognitiveLevel })}
-                        className="min-h-[42px] rounded-lg border border-slate-300 bg-white px-3 text-sm"
+                        className="min-h-[42px] rounded-lg border border-slate-300 bg-white px-3 text-[15px]"
                       >
                         <option value="Biết">Mức: Biết</option>
                         <option value="Hiểu">Mức: Hiểu</option>
@@ -1322,13 +1322,13 @@ export const ExamStudioHub: React.FC<ExamStudioHubProps> = ({ navIntent }) => {
                         step="0.25"
                         value={draftQ.points}
                         onChange={(e) => setDraftQ({ ...draftQ, points: Number(e.target.value) || 0.25 })}
-                        className="min-h-[42px] rounded-lg border border-slate-300 bg-white px-3 font-mono text-sm"
+                        className="min-h-[42px] rounded-lg border border-slate-300 bg-white px-3 font-mono text-[15px]"
                         placeholder="Điểm"
                       />
                       <button
                         type="button"
                         onClick={() => setShowMathLiveModal((v) => !v)}
-                        className="min-h-[42px] rounded-lg border border-[#0B3B60] bg-white px-3 text-sm font-semibold text-[#0B3B60] hover:bg-sky-50"
+                        className="min-h-[42px] rounded-lg border border-[#0B3B60] bg-white px-3 text-[15px] font-semibold text-[#0B3B60] hover:bg-sky-50"
                       >
                         ∑ Chèn công thức MathLive
                       </button>
@@ -1360,31 +1360,31 @@ export const ExamStudioHub: React.FC<ExamStudioHubProps> = ({ navIntent }) => {
                           value={draftQ.optA}
                           onChange={(e) => setDraftQ({ ...draftQ, optA: e.target.value })}
                           placeholder={draftQ.type === 'mcq' ? 'Phương án A' : 'Ý a)'}
-                          className="min-h-[42px] rounded-lg border border-slate-300 bg-white px-3 text-sm"
+                          className="min-h-[42px] rounded-lg border border-slate-300 bg-white px-3 text-[15px]"
                         />
                         <input
                           value={draftQ.optB}
                           onChange={(e) => setDraftQ({ ...draftQ, optB: e.target.value })}
                           placeholder={draftQ.type === 'mcq' ? 'Phương án B' : 'Ý b)'}
-                          className="min-h-[42px] rounded-lg border border-slate-300 bg-white px-3 text-sm"
+                          className="min-h-[42px] rounded-lg border border-slate-300 bg-white px-3 text-[15px]"
                         />
                         <input
                           value={draftQ.optC}
                           onChange={(e) => setDraftQ({ ...draftQ, optC: e.target.value })}
                           placeholder={draftQ.type === 'mcq' ? 'Phương án C' : 'Ý c)'}
-                          className="min-h-[42px] rounded-lg border border-slate-300 bg-white px-3 text-sm"
+                          className="min-h-[42px] rounded-lg border border-slate-300 bg-white px-3 text-[15px]"
                         />
                         <input
                           value={draftQ.optD}
                           onChange={(e) => setDraftQ({ ...draftQ, optD: e.target.value })}
                           placeholder={draftQ.type === 'mcq' ? 'Phương án D' : 'Ý d)'}
-                          className="min-h-[42px] rounded-lg border border-slate-300 bg-white px-3 text-sm"
+                          className="min-h-[42px] rounded-lg border border-slate-300 bg-white px-3 text-[15px]"
                         />
                       </div>
                     )}
 
                     {draftQ.type === 'mcq' && (
-                      <div className="flex items-center gap-3 text-sm">
+                      <div className="flex items-center gap-3 text-[15px]">
                         <span className="font-semibold text-slate-700">Đáp án đúng:</span>
                         {['A', 'B', 'C', 'D'].map((L, i) => (
                           <button
@@ -1404,24 +1404,24 @@ export const ExamStudioHub: React.FC<ExamStudioHubProps> = ({ navIntent }) => {
                     )}
 
                     {draftQ.type === 'short_answer' && (
-                      <div className="grid grid-cols-2 gap-3">
+                      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                         <input
                           value={draftQ.shortAns}
                           onChange={(e) => setDraftQ({ ...draftQ, shortAns: e.target.value })}
                           placeholder="Giá trị đáp án (VD: 303)"
-                          className="min-h-[42px] rounded-lg border border-slate-300 bg-white px-3 font-mono text-sm"
+                          className="min-h-[42px] rounded-lg border border-slate-300 bg-white px-3 font-mono text-[15px]"
                         />
                         <input
                           value={draftQ.shortUnit}
                           onChange={(e) => setDraftQ({ ...draftQ, shortUnit: e.target.value })}
                           placeholder="Đơn vị (VD: người/km²)"
-                          className="min-h-[42px] rounded-lg border border-slate-300 bg-white px-3 text-sm"
+                          className="min-h-[42px] rounded-lg border border-slate-300 bg-white px-3 text-[15px]"
                         />
                       </div>
                     )}
 
                     <div className="flex flex-wrap items-center justify-between gap-3">
-                      <label className="inline-flex items-center gap-2 text-sm text-slate-700">
+                      <label className="inline-flex items-center gap-2 text-[15px] text-slate-700">
                         <input
                           type="checkbox"
                           checked={draftQ.includeTable}
@@ -1455,7 +1455,7 @@ export const ExamStudioHub: React.FC<ExamStudioHubProps> = ({ navIntent }) => {
                           className="hidden"
                         />
                       </label>
-                      <span className="text-sm text-slate-600">
+                      <span className="text-[15px] text-slate-600">
                         Hỗ trợ tách tự động theo mẫu "Câu 1.", phương án A. B. C. D. và ý Đúng/Sai a) b) c) d).
                       </span>
                     </div>
@@ -1468,12 +1468,12 @@ export const ExamStudioHub: React.FC<ExamStudioHubProps> = ({ navIntent }) => {
                     />
                     <button
                       onClick={handleParsePastedText}
-                      className="min-h-[42px] rounded-lg bg-teal-700 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-800"
+                      className="min-h-[42px] rounded-lg bg-teal-700 px-4 py-2 text-[15px] font-semibold text-white hover:bg-teal-800"
                     >
                       Tách câu hỏi từ văn bản dán vào
                     </button>
                     {importWarnings.length > 0 && (
-                      <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900 space-y-1">
+                      <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-[15px] text-amber-900 space-y-1">
                         {importWarnings.map((w, i) => (
                           <div key={i}>• {w}</div>
                         ))}
@@ -1492,7 +1492,7 @@ export const ExamStudioHub: React.FC<ExamStudioHubProps> = ({ navIntent }) => {
                   {examQuestions.length > 0 && (
                     <button
                       onClick={() => markVariantsStale([])}
-                      className="text-sm font-semibold text-red-600 hover:underline"
+                      className="text-[15px] font-semibold text-red-600 hover:underline"
                     >
                       Xóa toàn bộ câu trong đề
                     </button>
@@ -1510,7 +1510,7 @@ export const ExamStudioHub: React.FC<ExamStudioHubProps> = ({ navIntent }) => {
                         className="flex items-start justify-between gap-3 rounded-lg border border-slate-200 p-3.5"
                       >
                         <div>
-                          <div className="text-xs font-semibold text-teal-700">
+                          <div className="text-[15px] font-semibold text-teal-700">
                             Câu {idx + 1} · {q.type.toUpperCase()} · {q.level} · {q.points} điểm · {q.chapter}
                           </div>
                           <p className="mt-1 text-[15px] font-medium text-slate-900">{q.stem}</p>
@@ -1564,23 +1564,23 @@ export const ExamStudioHub: React.FC<ExamStudioHubProps> = ({ navIntent }) => {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 <div className="rounded-lg bg-slate-50 p-3.5">
-                  <div className="text-sm text-slate-500">Số câu hỏi</div>
+                  <div className="text-[15px] text-slate-500">Số câu hỏi</div>
                   <div className="font-mono text-2xl font-bold text-slate-900">{validationReport.stats.questionCount}</div>
                 </div>
                 <div className="rounded-lg bg-slate-50 p-3.5">
-                  <div className="text-sm text-slate-500">Điểm thực tế / Cấu hình</div>
+                  <div className="text-[15px] text-slate-500">Điểm thực tế / Cấu hình</div>
                   <div className="font-mono text-2xl font-bold text-[#0B3B60]">
                     {validationReport.stats.actualPoints} / {validationReport.stats.expectedPoints}
                   </div>
                 </div>
                 <div className="rounded-lg bg-slate-50 p-3.5">
-                  <div className="text-sm text-slate-500">Lỗi nghiêm trọng</div>
+                  <div className="text-[15px] text-slate-500">Lỗi nghiêm trọng</div>
                   <div className="font-mono text-2xl font-bold text-red-600">{validationReport.errors.length}</div>
                 </div>
                 <div className="rounded-lg bg-slate-50 p-3.5">
-                  <div className="text-sm text-slate-500">Cảnh báo cần rà soát</div>
+                  <div className="text-[15px] text-slate-500">Cảnh báo cần rà soát</div>
                   <div className="font-mono text-2xl font-bold text-amber-600">{validationReport.warnings.length}</div>
                 </div>
               </div>
@@ -1643,7 +1643,7 @@ export const ExamStudioHub: React.FC<ExamStudioHubProps> = ({ navIntent }) => {
 
               <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
                 <label className="block">
-                  <span className="text-sm font-semibold text-slate-700">Số lượng mã đề (2 – 40)</span>
+                  <span className="text-[15px] font-semibold text-slate-700">Số lượng mã đề (2 – 40)</span>
                   <select
                     value={config.numCodes}
                     onChange={(e) => setConfig({ ...config, numCodes: Number(e.target.value) })}
@@ -1657,7 +1657,7 @@ export const ExamStudioHub: React.FC<ExamStudioHubProps> = ({ navIntent }) => {
                   </select>
                 </label>
                 <label className="block">
-                  <span className="text-sm font-semibold text-slate-700">Định dạng mã đề</span>
+                  <span className="text-[15px] font-semibold text-slate-700">Định dạng mã đề</span>
                   <select
                     value={config.codeFormat}
                     onChange={(e) => setConfig({ ...config, codeFormat: e.target.value as ExamConfig['codeFormat'] })}
@@ -1709,7 +1709,7 @@ export const ExamStudioHub: React.FC<ExamStudioHubProps> = ({ navIntent }) => {
               </div>
 
               {shuffleWarnings.length > 0 && (
-                <div className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
+                <div className="rounded-lg bg-amber-50 p-3 text-[15px] text-amber-900">
                   {shuffleWarnings.map((w, i) => (
                     <div key={i}>• {w}</div>
                   ))}
@@ -1719,12 +1719,12 @@ export const ExamStudioHub: React.FC<ExamStudioHubProps> = ({ navIntent }) => {
               {variants.length > 0 && (
                 <div className="space-y-3 border-t border-slate-100 pt-4">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-sm font-semibold text-slate-700">Xem đáp án theo mã đề:</span>
+                    <span className="text-[15px] font-semibold text-slate-700">Xem đáp án theo mã đề:</span>
                     {variants.slice(0, 16).map((v) => (
                       <button
                         key={v.code}
                         onClick={() => setSelectedVariantCode(v.code)}
-                        className={`min-h-[38px] rounded-lg px-3 py-1 font-mono text-sm font-bold ${
+                        className={`min-h-[38px] rounded-lg px-3 py-1 font-mono text-[15px] font-bold ${
                           activeVariant?.code === v.code
                             ? 'bg-[#0B3B60] text-white'
                             : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
@@ -1744,13 +1744,13 @@ export const ExamStudioHub: React.FC<ExamStudioHubProps> = ({ navIntent }) => {
                         <div className="flex gap-2">
                           <button
                             onClick={() => exportExamWord(currentArchiveObj, activeVariant)}
-                            className="min-h-[38px] rounded-lg border border-slate-300 bg-white px-3 py-1 text-sm font-semibold text-slate-800 hover:bg-slate-100"
+                            className="min-h-[38px] rounded-lg border border-slate-300 bg-white px-3 py-1 text-[15px] font-semibold text-slate-800 hover:bg-slate-100"
                           >
                             Tải Word mã {activeVariant.code}
                           </button>
                           <button
                             onClick={() => exportExamPdf(currentArchiveObj, activeVariant)}
-                            className="min-h-[38px] rounded-lg border border-slate-300 bg-white px-3 py-1 text-sm font-semibold text-slate-800 hover:bg-slate-100"
+                            className="min-h-[38px] rounded-lg border border-slate-300 bg-white px-3 py-1 text-[15px] font-semibold text-slate-800 hover:bg-slate-100"
                           >
                             Tải PDF mã {activeVariant.code}
                           </button>
@@ -1759,8 +1759,8 @@ export const ExamStudioHub: React.FC<ExamStudioHubProps> = ({ navIntent }) => {
 
                       {Object.keys(activeVariant.answerKey.mcq).length > 0 && (
                         <div>
-                          <div className="text-xs font-bold uppercase text-slate-500">Phần I – Nhiều lựa chọn</div>
-                          <div className="mt-1.5 flex flex-wrap gap-2 font-mono text-sm">
+                          <div className="text-[15px] font-bold uppercase text-slate-500">Phần I – Nhiều lựa chọn</div>
+                          <div className="mt-1.5 flex flex-wrap gap-2 font-mono text-[15px]">
                             {Object.entries(activeVariant.answerKey.mcq).map(([k, v]) => (
                               <span key={k} className="rounded bg-white px-2.5 py-1 border border-slate-200">
                                 {k}: <strong>{v}</strong>
@@ -1772,8 +1772,8 @@ export const ExamStudioHub: React.FC<ExamStudioHubProps> = ({ navIntent }) => {
 
                       {Object.keys(activeVariant.answerKey.tf).length > 0 && (
                         <div>
-                          <div className="text-xs font-bold uppercase text-slate-500">Phần II – Đúng / Sai</div>
-                          <div className="mt-1.5 flex flex-wrap gap-2 font-mono text-sm">
+                          <div className="text-[15px] font-bold uppercase text-slate-500">Phần II – Đúng / Sai</div>
+                          <div className="mt-1.5 flex flex-wrap gap-2 font-mono text-[15px]">
                             {Object.entries(activeVariant.answerKey.tf).map(([k, v]) => (
                               <span key={k} className="rounded bg-white px-2.5 py-1 border border-slate-200">
                                 Câu {k}: a-{v.a} · b-{v.b} · c-{v.c} · d-{v.d}
@@ -1785,8 +1785,8 @@ export const ExamStudioHub: React.FC<ExamStudioHubProps> = ({ navIntent }) => {
 
                       {Object.keys(activeVariant.answerKey.shortAnswer).length > 0 && (
                         <div>
-                          <div className="text-xs font-bold uppercase text-slate-500">Phần III – Trả lời ngắn</div>
-                          <div className="mt-1.5 flex flex-wrap gap-2 font-mono text-sm">
+                          <div className="text-[15px] font-bold uppercase text-slate-500">Phần III – Trả lời ngắn</div>
+                          <div className="mt-1.5 flex flex-wrap gap-2 font-mono text-[15px]">
                             {Object.entries(activeVariant.answerKey.shortAnswer).map(([k, v]) => (
                               <span key={k} className="rounded bg-white px-2.5 py-1 border border-slate-200">
                                 Câu {k}: <strong>{v}</strong>
@@ -1836,12 +1836,12 @@ export const ExamStudioHub: React.FC<ExamStudioHubProps> = ({ navIntent }) => {
                     setExportBusy(false);
                     notify('Đã xuất gói ZIP đầy đủ 10 thư mục (01_Ma_tran → 10_Tieu_chuan_va_nguon).');
                   }}
-                  className="flex min-h-[76px] items-center gap-3 rounded-xl bg-[#0B3B60] p-4 text-left text-white hover:bg-[#092d4a] sm:col-span-2 lg:col-span-3"
+                  className="min-w-0 flex min-h-[76px] items-center gap-3 rounded-xl bg-[#0B3B60] p-4 text-left text-white hover:bg-[#092d4a] sm:col-span-2 lg:col-span-3"
                 >
                   <FileArchive className="h-8 w-8 shrink-0 text-sky-300" />
                   <div>
                     <div className="text-lg font-bold">Xuất trọn bộ gói ZIP đầy đủ (10 thư mục chuẩn)</div>
-                    <div className="text-sm text-sky-100">
+                    <div className="text-[15px] text-sky-100">
                       Gồm 01_Ma_tran · 02_Ban_dac_ta · 03_De_goc · 04_Cac_ma_de · 05_Dap_an · 06_Huong_dan_cham · 07_Phieu_tra_loi · 08_Du_lieu_cham_thi · 09_Bao_cao_kiem_tra · 10_Tieu_chuan_va_nguon
                     </div>
                   </div>
@@ -1854,7 +1854,7 @@ export const ExamStudioHub: React.FC<ExamStudioHubProps> = ({ navIntent }) => {
                   <FileText className="h-6 w-6 text-[#0B3B60]" />
                   <div>
                     <div className="font-bold text-slate-900">Đề gốc Word (.docx)</div>
-                    <div className="text-sm text-slate-500">Khổ A4 dọc · Times New Roman</div>
+                    <div className="text-[15px] text-slate-500">Khổ A4 dọc · Times New Roman</div>
                   </div>
                 </button>
 
@@ -1865,7 +1865,7 @@ export const ExamStudioHub: React.FC<ExamStudioHubProps> = ({ navIntent }) => {
                   <FileText className="h-6 w-6 text-teal-700" />
                   <div>
                     <div className="font-bold text-slate-900">Ma trận Word (.docx)</div>
-                    <div className="text-sm text-slate-500">Khổ A4 ngang · Khung CV 7991</div>
+                    <div className="text-[15px] text-slate-500">Khổ A4 ngang · Khung CV 7991</div>
                   </div>
                 </button>
 
@@ -1876,7 +1876,7 @@ export const ExamStudioHub: React.FC<ExamStudioHubProps> = ({ navIntent }) => {
                   <FileText className="h-6 w-6 text-teal-700" />
                   <div>
                     <div className="font-bold text-slate-900">Bản đặc tả Word (.docx)</div>
-                    <div className="text-sm text-slate-500">Khổ A4 ngang · Đồng bộ ma trận</div>
+                    <div className="text-[15px] text-slate-500">Khổ A4 ngang · Đồng bộ ma trận</div>
                   </div>
                 </button>
 
@@ -1887,7 +1887,7 @@ export const ExamStudioHub: React.FC<ExamStudioHubProps> = ({ navIntent }) => {
                   <Download className="h-6 w-6 text-rose-700" />
                   <div>
                     <div className="font-bold text-slate-900">Xuất Đề gốc PDF (.pdf)</div>
-                    <div className="text-sm text-slate-500">Sẵn sàng in ấn trực tiếp</div>
+                    <div className="text-[15px] text-slate-500">Sẵn sàng in ấn trực tiếp</div>
                   </div>
                 </button>
 
@@ -1898,7 +1898,7 @@ export const ExamStudioHub: React.FC<ExamStudioHubProps> = ({ navIntent }) => {
                   <FileSpreadsheet className="h-6 w-6 text-emerald-700" />
                   <div>
                     <div className="font-bold text-slate-900">Excel Ma trận & Đáp án (.xlsx)</div>
-                    <div className="text-sm text-slate-500">Nhiều sheet tách riêng từng mã đề</div>
+                    <div className="text-[15px] text-slate-500">Nhiều sheet tách riêng từng mã đề</div>
                   </div>
                 </button>
 
@@ -1909,7 +1909,7 @@ export const ExamStudioHub: React.FC<ExamStudioHubProps> = ({ navIntent }) => {
                   <ClipboardCheck className="h-6 w-6 text-amber-700" />
                   <div>
                     <div className="font-bold text-slate-900">In Phiếu trả lời OMR A4</div>
-                    <div className="text-sm text-slate-500">Mở trình tạo phiếu & khóa chấm</div>
+                    <div className="text-[15px] text-slate-500">Mở trình tạo phiếu & khóa chấm</div>
                   </div>
                 </button>
               </div>
@@ -1944,19 +1944,19 @@ export const ExamStudioHub: React.FC<ExamStudioHubProps> = ({ navIntent }) => {
                   <Database className="h-5 w-5 text-[#0B3B60]" />
                   Ngân hàng Câu hỏi Địa lí 10 · 11 · 12 ({filteredBank.length}/{bankQuestions.length} câu)
                 </h2>
-                <p className="text-sm text-slate-600">
+                <p className="text-[15px] text-slate-600">
                   Đầy đủ siêu dữ liệu lớp, chương, bài, yêu cầu cần đạt, mức độ (Biết/Hiểu/Vận dụng), 3 năng lực Địa lí và phát hiện trùng lặp ({duplicateQuestionIds.size} câu trùng).
                 </p>
               </div>
               <div className="flex flex-wrap gap-2">
                 <button
                   onClick={handleBackupJson}
-                  className="inline-flex min-h-[42px] items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                  className="inline-flex min-h-[42px] items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 text-[15px] font-semibold text-slate-700 hover:bg-slate-50"
                 >
                   <Download className="h-4 w-4" />
                   Sao lưu JSON
                 </button>
-                <label className="inline-flex min-h-[42px] cursor-pointer items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+                <label className="inline-flex min-h-[42px] cursor-pointer items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 text-[15px] font-semibold text-slate-700 hover:bg-slate-50">
                   <Upload className="h-4 w-4" />
                   Khôi phục JSON
                   <input type="file" accept=".json" onChange={handleRestoreJson} className="hidden" />
@@ -2013,7 +2013,7 @@ export const ExamStudioHub: React.FC<ExamStudioHubProps> = ({ navIntent }) => {
             {filteredBank.map((q) => (
               <div key={q.id} className="rounded-xl border border-slate-200 bg-white p-4">
                 <div className="flex flex-wrap items-start justify-between gap-2">
-                  <div className="text-sm font-medium text-slate-600">
+                  <div className="text-[15px] font-medium text-slate-600">
                     <span className="font-bold text-[#0B3B60]">Địa lí {q.grade}</span> · {q.chapter} ·{' '}
                     <span className="font-semibold text-teal-700">{q.type.toUpperCase()}</span> · Mức: {q.level} ·{' '}
                     {q.competency} · {q.points}đ
@@ -2048,7 +2048,7 @@ export const ExamStudioHub: React.FC<ExamStudioHubProps> = ({ navIntent }) => {
                   </div>
                 </div>
                 <p className="mt-1.5 text-[15px] font-semibold text-slate-900">{q.stem}</p>
-                <p className="mt-1 text-sm text-slate-600">
+                <p className="mt-1 text-[15px] text-slate-600">
                   <strong>Nguồn & Trạng thái:</strong> {q.source} ({q.dataYear}) · {q.originType} · {q.reviewStatus}
                 </p>
               </div>
@@ -2066,7 +2066,7 @@ export const ExamStudioHub: React.FC<ExamStudioHubProps> = ({ navIntent }) => {
                 <Archive className="h-5 w-5 text-[#0B3B60]" />
                 Kho Hồ sơ Đề thi Đã lưu ({archives.length} hồ sơ)
               </h2>
-              <p className="text-sm text-slate-600">
+              <p className="text-[15px] text-slate-600">
                 Gồm đầy đủ 12 hồ sơ đề mẫu định kì năm học 2026–2027 (Lớp 10, 11, 12 × Giữa kì I, Cuối kì I, Giữa kì II, Cuối kì II), 1 hồ sơ đề thi thử Tốt nghiệp THPT 2026 và các đề giáo viên tự tạo.
               </p>
             </div>
@@ -2084,13 +2084,13 @@ export const ExamStudioHub: React.FC<ExamStudioHubProps> = ({ navIntent }) => {
               <div key={arch.id} className="rounded-xl border border-slate-200 bg-white p-5">
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <div className="text-sm font-semibold text-teal-700">
+                    <div className="text-[15px] font-semibold text-teal-700">
                       Địa lí {arch.config.grade} · {arch.config.schoolYear} · {arch.config.durationMinutes} phút ·{' '}
                       {arch.questions.length} câu · {arch.variants.length} mã đề
                     </div>
                     <h3 className="mt-1 text-lg font-bold text-slate-900">{arch.title}</h3>
                     {arch.config.isReferenceOnly && (
-                      <div className="mt-1 text-sm font-medium text-amber-700">
+                      <div className="mt-1 text-[15px] font-medium text-amber-700">
                         Trạng thái: Hồ sơ tham khảo năm 2026 (dùng luyện tập & tham khảo cấu trúc)
                       </div>
                     )}
@@ -2099,13 +2099,13 @@ export const ExamStudioHub: React.FC<ExamStudioHubProps> = ({ navIntent }) => {
                 <div className="mt-4 flex flex-wrap gap-2">
                   <button
                     onClick={() => loadArchiveIntoWizard(arch, 1)}
-                    className="min-h-[40px] rounded-lg bg-[#0B3B60] px-3.5 py-1.5 text-sm font-semibold text-white hover:bg-[#092d4a]"
+                    className="min-h-[40px] rounded-lg bg-[#0B3B60] px-3.5 py-1.5 text-[15px] font-semibold text-white hover:bg-[#092d4a]"
                   >
                     Mở vào Quy trình 7 bước
                   </button>
                   <button
                     onClick={() => exportCompleteExamZip(arch)}
-                    className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                    className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 text-[15px] font-semibold text-slate-700 hover:bg-slate-50"
                   >
                     <FileArchive className="h-4 w-4" />
                     Tải ZIP 10 thư mục
@@ -2123,7 +2123,7 @@ export const ExamStudioHub: React.FC<ExamStudioHubProps> = ({ navIntent }) => {
                       await refreshData();
                       notify('Đã nhân bản hồ sơ đề thi.');
                     }}
-                    className="inline-flex min-h-[40px] items-center gap-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                    className="inline-flex min-h-[40px] items-center gap-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-[15px] font-semibold text-slate-700 hover:bg-slate-50"
                   >
                     <Copy className="h-4 w-4" />
                     Nhân bản
@@ -2135,7 +2135,7 @@ export const ExamStudioHub: React.FC<ExamStudioHubProps> = ({ navIntent }) => {
                         await refreshData();
                         notify('Đã xóa hồ sơ đề thi.');
                       }}
-                      className="inline-flex min-h-[40px] items-center justify-center rounded-lg border border-red-200 px-3 py-1.5 text-sm font-semibold text-red-600 hover:bg-red-50"
+                      className="inline-flex min-h-[40px] items-center justify-center rounded-lg border border-red-200 px-3 py-1.5 text-[15px] font-semibold text-red-600 hover:bg-red-50"
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>
@@ -2168,13 +2168,13 @@ export const ExamStudioHub: React.FC<ExamStudioHubProps> = ({ navIntent }) => {
               <div key={std.id} className="rounded-xl border border-slate-200 bg-white p-5">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
-                    <div className="text-sm font-semibold text-slate-500">
+                    <div className="text-[15px] font-semibold text-slate-500">
                       {std.code} · Số hiệu: {std.documentNumber} · Phạm vi: {std.locality}
                     </div>
                     <h3 className="mt-1 text-lg font-bold text-slate-900">{std.name}</h3>
                   </div>
                   <span
-                    className={`rounded-lg px-3 py-1.5 text-sm font-bold ${
+                    className={`rounded-lg px-3 py-1.5 text-[15px] font-bold ${
                       std.status === 'Đang có hiệu lực'
                         ? 'bg-emerald-50 text-emerald-800'
                         : std.status === 'Tham khảo năm 2026'
@@ -2186,13 +2186,13 @@ export const ExamStudioHub: React.FC<ExamStudioHubProps> = ({ navIntent }) => {
                   </span>
                 </div>
                 <p className="mt-2 text-[15px] text-slate-700">{std.structureSummary}</p>
-                <p className="mt-1.5 text-sm text-slate-600">
+                <p className="mt-1.5 text-[15px] text-slate-600">
                   <strong>Quy tắc tính điểm:</strong> {std.scoringRules}
                 </p>
-                <p className="mt-1.5 text-sm text-slate-600">
+                <p className="mt-1.5 text-[15px] text-slate-600">
                   <strong>Ghi chú xác minh:</strong> {std.notes}
                 </p>
-                <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3 text-sm">
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3 text-[15px]">
                   <span className="text-slate-500">
                     Ngày ban hành: {std.issuedDate} · Ngày xác minh gần nhất: {std.verifiedDate}
                   </span>

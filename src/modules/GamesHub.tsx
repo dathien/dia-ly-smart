@@ -630,7 +630,7 @@ export const GamesHub: React.FC = () => {
                   setScore(0);
                   setFinished(false);
                 }}
-                className={`min-h-[38px] rounded-lg px-3 py-1 text-sm font-semibold ${
+                className={`min-h-[38px] rounded-lg px-3 py-1 text-[15px] font-semibold ${
                   difficulty === lvl
                     ? 'bg-[#0B3B60] text-white'
                     : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
@@ -674,7 +674,7 @@ export const GamesHub: React.FC = () => {
         ) : (
           q && (
             <div className="rounded-2xl border border-slate-200 bg-white p-6">
-              <div className="mb-3 flex items-center justify-between text-sm font-semibold text-slate-500">
+              <div className="mb-3 flex items-center justify-between text-[15px] font-semibold text-slate-500">
                 <span>
                   Câu {currentIdx + 1} / {playableQuestions.length}
                 </span>
@@ -741,7 +741,7 @@ export const GamesHub: React.FC = () => {
   }
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+    <div className="mx-auto w-full min-w-0 max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
       <div className="mb-6 border-b border-slate-200 pb-4">
         <p className="text-[15px] font-semibold text-teal-700">Phân hệ 10 · Học qua Trải nghiệm & Thử thách</p>
         <h1 className="mt-1 text-2xl font-bold text-slate-900 sm:text-3xl">
@@ -761,7 +761,7 @@ export const GamesHub: React.FC = () => {
               className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 transition-shadow hover:shadow-md"
             >
               <div>
-                <div className="flex items-center justify-between text-sm font-semibold text-slate-500">
+                <div className="flex items-center justify-between text-[15px] font-semibold text-slate-500">
                   <span className="inline-flex items-center gap-1.5 text-teal-700">
                     <Compass className="h-4 w-4" />
                     Trò chơi {game.number} · {game.category}

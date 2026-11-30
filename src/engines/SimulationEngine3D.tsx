@@ -2619,12 +2619,12 @@ export const SimulationEngine3D: React.FC<SimulationEngine3DProps> = ({
         </div>
       )}
 
-      {/* Subtle corner hint — solid clean pill, zero backdrop-filter over WebGL */}
+      {/* Subtle corner hint — solid clean surface, zero backdrop-filter over WebGL */}
       <div
-        className={`pointer-events-none absolute bottom-2.5 left-3 rounded-lg px-2.5 py-1 text-[13px] font-medium ${
+        className={`pointer-events-none absolute bottom-2.5 left-3 max-w-[calc(100%-24px)] rounded-lg px-2.5 py-1 text-[15px] font-medium ${
           isSpace
             ? 'bg-[#0B3954]/90 text-sky-100'
-            : 'bg-white/95 text-[#172B4D] shadow-sm border border-[#DCE5F0]'
+            : 'border border-[#DCE5F0] bg-white/95 text-[#172B4D] shadow-sm'
         }`}
       >
         Kéo xoay 3D · Cuộn thu phóng · Nhấp đối tượng để xem chi tiết

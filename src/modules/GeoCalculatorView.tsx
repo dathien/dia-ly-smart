@@ -945,7 +945,7 @@ export const GeoCalculatorView: React.FC = () => {
   };
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+    <div className="mx-auto w-full min-w-0 max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-slate-200 pb-4">
         <div>
           <p className="text-[15px] font-semibold text-teal-700">Phân hệ 8 · Xử lí số liệu & Công thức Địa lí THPT</p>
@@ -984,7 +984,7 @@ export const GeoCalculatorView: React.FC = () => {
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* Left: Formula catalog (25 items) */}
-        <aside className="lg:col-span-4">
+        <aside className="min-w-0 lg:col-span-4">
           <div className="rounded-xl border border-slate-200 bg-white p-3">
             <div className="mb-2 flex items-center justify-between px-2 py-1">
               <span className="text-[15px] font-semibold text-slate-800">
@@ -1010,7 +1010,7 @@ export const GeoCalculatorView: React.FC = () => {
                     }`}
                   >
                     <span
-                      className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md font-mono text-sm font-bold ${
+                      className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md font-mono text-[15px] font-bold ${
                         active ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'
                       }`}
                     >
@@ -1025,7 +1025,7 @@ export const GeoCalculatorView: React.FC = () => {
         </aside>
 
         {/* Right: Active calculator workbench */}
-        <section className="space-y-5 lg:col-span-8">
+        <section className="min-w-0 space-y-5 lg:col-span-8">
           <div className="rounded-xl border border-slate-200 bg-white p-5 sm:p-6">
             <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4">
               <div>
@@ -1044,7 +1044,7 @@ export const GeoCalculatorView: React.FC = () => {
             </div>
 
             <div className="mt-4 rounded-lg bg-slate-50 p-4">
-              <div className="text-sm font-semibold uppercase tracking-wide text-slate-500">Công thức chuẩn</div>
+              <div className="text-[15px] font-semibold uppercase tracking-wide text-slate-500">Công thức chuẩn</div>
               <div className="mt-1 font-mono text-[16px] font-semibold text-[#0B3B60]">
                 {activeFormula.formulaDisplay}
               </div>

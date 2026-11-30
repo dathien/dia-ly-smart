@@ -436,7 +436,7 @@ export const ChartBuilderView: React.FC = () => {
 
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Left: Data Editor & Smart Recommender */}
-        <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-5 lg:col-span-5">
+        <section className="min-w-0 space-y-4 rounded-xl border border-slate-200 bg-white p-5 lg:col-span-5">
           <div className="rounded-lg border border-sky-200 bg-sky-50 p-4">
             <label className="block text-[15px] font-semibold text-[#0B3B60]">
               Mục tiêu đề bài (Gợi ý dạng biểu đồ chuẩn)
@@ -453,12 +453,12 @@ export const ChartBuilderView: React.FC = () => {
               <option value="two_units_combo">Thể hiện 2 đại lượng khác đơn vị (VD: Mưa & Nhiệt độ)</option>
               <option value="age_sex_pyramid">Phân tích cơ cấu dân số theo tuổi và giới tính</option>
             </select>
-            <p className="mt-2 text-[14px] text-slate-700">{recommendedChart.reason}</p>
+            <p className="mt-2 text-[15px] text-slate-700">{recommendedChart.reason}</p>
             <button
               onClick={() => setChartType(recommendedChart.type)}
-              className="mt-2.5 inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-[#0B3B60] px-3.5 py-1.5 text-[14px] font-semibold text-white hover:bg-[#0E5A8A]"
+              className="mt-2.5 inline-flex min-h-[42px] items-center gap-1.5 rounded-lg bg-[#0B3B60] px-3.5 py-1.5 text-[15px] font-semibold text-white hover:bg-[#0E5A8A]"
             >
-              <Sparkles className="h-4 w-4" />
+              <Sparkles className="h-4 w-4 shrink-0" />
               Áp dụng gợi ý: {CHART_LABELS[recommendedChart.type]}
             </button>
           </div>
@@ -502,8 +502,8 @@ export const ChartBuilderView: React.FC = () => {
                 className="mt-1 min-h-[42px] w-full rounded-lg border border-slate-300 px-3 text-[15px]"
               />
             </label>
-            <div className="grid grid-cols-2 gap-2">
-              <label className="block text-[14px] font-medium text-slate-700">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              <label className="block text-[15px] font-medium text-slate-700">
                 Đơn vị trục chính
                 <input
                   type="text"
@@ -512,7 +512,7 @@ export const ChartBuilderView: React.FC = () => {
                   className="mt-1 min-h-[40px] w-full rounded-lg border border-slate-300 px-3 text-[15px]"
                 />
               </label>
-              <label className="block text-[14px] font-medium text-slate-700">
+              <label className="block text-[15px] font-medium text-slate-700">
                 Nguồn số liệu
                 <input
                   type="text"
@@ -525,12 +525,12 @@ export const ChartBuilderView: React.FC = () => {
           </div>
 
           {/* Editable Data Grid */}
-          <div>
+          <div className="min-w-0">
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
               <span className="text-[15px] font-semibold text-slate-800">Bảng số liệu (nhập trực tiếp)</span>
-              <div className="flex gap-2">
-                <label className="inline-flex min-h-[38px] cursor-pointer items-center gap-1 rounded-md border border-slate-300 bg-white px-2.5 py-1 text-[14px] font-medium text-slate-700 hover:bg-slate-50">
-                  <Upload className="h-3.5 w-3.5" />
+              <div className="flex flex-wrap gap-2">
+                <label className="inline-flex min-h-[40px] cursor-pointer items-center gap-1 rounded-md border border-slate-300 bg-white px-2.5 py-1 text-[15px] font-medium text-slate-700 hover:bg-slate-50">
+                  <Upload className="h-4 w-4 shrink-0" />
                   Nhập Excel/CSV
                   <input type="file" accept=".xlsx,.xls,.csv" onChange={handleFileUpload} className="hidden" />
                 </label>
@@ -542,17 +542,17 @@ export const ChartBuilderView: React.FC = () => {
                       series: d.series.map((s) => ({ ...s, values: [...s.values, 0] })),
                     }))
                   }
-                  className="inline-flex min-h-[38px] items-center gap-1 rounded-md border border-slate-300 bg-white px-2.5 py-1 text-[14px] font-medium text-slate-700 hover:bg-slate-50"
+                  className="inline-flex min-h-[40px] items-center gap-1 rounded-md border border-slate-300 bg-white px-2.5 py-1 text-[15px] font-medium text-slate-700 hover:bg-slate-50"
                 >
-                  <Plus className="h-3.5 w-3.5" />
+                  <Plus className="h-4 w-4 shrink-0" />
                   Thêm hàng
                 </button>
               </div>
             </div>
-            {pasteNotice && <div className="mb-2 rounded-md bg-emerald-50 px-3 py-1.5 text-[14px] text-emerald-800">{pasteNotice}</div>}
+            {pasteNotice && <div className="mb-2 rounded-md bg-emerald-50 px-3 py-1.5 text-[15px] text-emerald-800">{pasteNotice}</div>}
 
             <div className="geo-scroll overflow-x-auto rounded-lg border border-slate-200">
-              <table className="w-full border-collapse text-[14px]">
+              <table className="w-full border-collapse text-[15px]">
                 <thead>
                   <tr className="bg-slate-50 text-left">
                     <th className="border-b border-slate-200 px-2 py-2">Mốc / Đối tượng</th>
@@ -625,9 +625,9 @@ export const ChartBuilderView: React.FC = () => {
         </section>
 
         {/* Right: ECharts 2D Canvas + Auto Analysis */}
-        <section className="space-y-4 lg:col-span-7">
-          <div className="rounded-xl border border-slate-200 bg-white p-5">
-            <div className="mb-3 flex items-center justify-between">
+        <section className="min-w-0 space-y-4 lg:col-span-7">
+          <div className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <span className="text-[15px] font-semibold text-[#0B3B60]">Xem trước biểu đồ 2D</span>
               <label className="inline-flex cursor-pointer items-center gap-2 text-[15px] text-slate-700">
                 <input
@@ -639,8 +639,8 @@ export const ChartBuilderView: React.FC = () => {
                 Hiển thị giá trị trên biểu đồ
               </label>
             </div>
-            <div ref={chartDomRef} className="h-[420px] w-full" />
-            <div className="mt-2 text-right text-[14px] italic text-slate-600">Nguồn: {dataset.source}</div>
+            <div ref={chartDomRef} className="h-[360px] w-full sm:h-[420px]" />
+            <div className="mt-2 text-right text-[15px] italic text-slate-600">Nguồn: {dataset.source}</div>
           </div>
 
           <div className="rounded-xl border border-slate-200 bg-white p-5">
