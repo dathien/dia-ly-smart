@@ -8,14 +8,13 @@ import {
   Layers,
   LayoutGrid,
   List,
-  Presentation,
   RotateCcw,
   Search,
   X,
 } from 'lucide-react';
 import { GradeLevel, NavIntent } from '../core/types';
 import { useSimulationStore } from '../core/SimulationState';
-import { getSimulationById, SIMULATION_CATALOG } from '../engines/SimulationCatalog';
+import { SIMULATION_CATALOG } from '../engines/SimulationCatalog';
 import { SimulationLayout } from '../engines/SimulationLayout';
 
 interface SimulationHubProps {
@@ -43,7 +42,10 @@ export const SimulationHub: React.FC<SimulationHubProps> = ({ navIntent, onOpenP
   const [filter, setFilter] = useState<SimFilter>(navIntent?.simFilter ?? 'all');
   const [searchQuery, setSearchQuery] = useState('');
   const [displayMode, setDisplayMode] = useState<CatalogDisplayMode>('grid');
-  const [catalogExpanded, setCatalogExpanded] = useState(true);
+  // Collapsed by default so the Simulation Workspace fits immediately above the fold on desktop
+  const [catalogExpanded, setCatalogExpanded] = useState<boolean>(
+    Boolean(navIntent?.simFilter && !navIntent?.simId)
+  );
 
   const activeSimId = useSimulationStore((s) => s.activeSimId);
   const favoriteSimIds = useSimulationStore((s) => s.favoriteSimIds);
@@ -54,13 +56,13 @@ export const SimulationHub: React.FC<SimulationHubProps> = ({ navIntent, onOpenP
   const stageSectionRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    if (navIntent?.simFilter) {
+    if (navIntent?.simId) {
+      setCatalogExpanded(false);
+    } else if (navIntent?.simFilter) {
       setFilter(navIntent.simFilter);
       setCatalogExpanded(true);
     }
-  }, [navIntent?.simFilter, navIntent?.nonce]);
-
-  const activeSim = useMemo(() => getSimulationById(activeSimId), [activeSimId]);
+  }, [navIntent?.simFilter, navIntent?.simId, navIntent?.nonce]);
 
   const visibleCatalog = useMemo(() => {
     const rawQuery = searchQuery.trim().toLowerCase();
@@ -100,7 +102,7 @@ export const SimulationHub: React.FC<SimulationHubProps> = ({ navIntent, onOpenP
     setSearchQuery('');
   };
 
-  const handleOpenSimulation = (simId: string, collapseAfterSelect = false) => {
+  const handleOpenSimulation = (simId: string, collapseAfterSelect = true) => {
     setActiveSim(simId);
     if (collapseAfterSelect) {
       setCatalogExpanded(false);
@@ -118,139 +120,38 @@ export const SimulationHub: React.FC<SimulationHubProps> = ({ navIntent, onOpenP
   };
 
   return (
-    <div className="mx-auto w-full max-w-[1680px] min-w-0 px-3 py-5 sm:px-6">
-      {/* ==================== ACTIVE TEACHING BANNER (ALWAYS VISIBLE, NO TRUNCATION) ==================== */}
-      <div className="mb-4 rounded-2xl border border-[#CFE4F5] bg-[#EAF3FA]/80 p-4 shadow-[0_2px_8px_rgba(11,57,84,0.04)]">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[15px] font-semibold text-[#087F73]">
-              <span>Đang mở mô hình</span>
-              <span aria-hidden="true">·</span>
-              <span className="text-[#0B3954]">Địa lí {activeSim.grade}</span>
-              <span aria-hidden="true">·</span>
-              <span className="font-medium text-[#50607A]">{activeSim.chapter}</span>
-            </div>
-            <p className="mt-1 break-words whitespace-normal text-[17px] font-bold leading-snug text-[#172B4D]">
-              {activeSim.title}
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={catalogExpanded ? () => setCatalogExpanded(false) : handleChooseAnotherModel}
-              aria-expanded={catalogExpanded}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[#0B3954]/25 bg-white px-4 py-2 text-[15px] font-semibold text-[#0B3954] transition-colors hover:bg-[#F5F8FC]"
-            >
-              {catalogExpanded ? (
-                <>
-                  <ChevronUp className="h-4 w-4 shrink-0" />
-                  <span>Thu gọn danh sách mô hình</span>
-                </>
-              ) : (
-                <>
-                  <ChevronDown className="h-4 w-4 shrink-0" />
-                  <span>Chọn mô hình khác ({SIMULATION_CATALOG.length})</span>
-                </>
-              )}
-            </button>
-
-            <button
-              type="button"
-              onClick={onOpenPresentation}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#087F73] px-4 py-2 text-[15px] font-semibold text-white transition-colors hover:bg-[#06665C]"
-            >
-              <Presentation className="h-4 w-4 shrink-0" />
-              <span>Trình chiếu 16:9</span>
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* ==================== RESPONSIVE MODEL CATALOG & FILTERS ==================== */}
+    <div className="mx-auto w-full max-w-[1720px] min-w-0 px-3 py-3 sm:px-5">
+      {/* ==================== COMPACT MODEL CATALOG BAR + COLLAPSIBLE RESPONSIVE CARD GRID ==================== */}
       <section
         ref={catalogSectionRef}
         aria-label="Danh mục mô hình mô phỏng Địa lí 2D và 3D"
-        className="mb-6 rounded-2xl border border-[#DCE5F0] bg-white p-4 shadow-[0_2px_10px_rgba(11,57,84,0.05)] sm:p-5"
+        className="mb-3 rounded-xl border border-[#DCE5F0] bg-white px-3.5 py-2.5 shadow-[0_1px_6px_rgba(11,57,84,0.04)]"
       >
-        {/* Header Row */}
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="flex min-w-0 flex-1 items-start gap-3">
-            <span className="mt-0.5 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EAF3FA] text-[#0B3954]">
-              <Layers className="h-5 w-5" />
-            </span>
-            <div className="min-w-0 flex-1">
-              <h1 className="break-words whitespace-normal text-[20px] font-bold leading-snug text-[#172B4D] sm:text-[22px]">
-                Phòng thí nghiệm Mô phỏng Địa lí 2D & 3D đồng bộ ({SIMULATION_CATALOG.length} mô hình)
-              </h1>
-              <p className="mt-1 break-words text-[15px] leading-relaxed text-[#50607A]">
-                3D Isometric Diorama và mô phỏng khoa học · Chuyển đổi mượt 2D, 3D và 2D + 3D · Đồng bộ chọn đối tượng hai chiều.
-              </p>
-            </div>
-          </div>
-
-          {/* Collapse / View Switcher Controls */}
-          <div className="flex flex-wrap items-center gap-2">
-            <div
-              className="inline-flex rounded-xl border border-[#DCE5F0] bg-[#F5F8FC] p-1"
-              role="group"
-              aria-label="Chế độ hiển thị danh sách mô hình"
-            >
-              <button
-                type="button"
-                onClick={() => setDisplayMode('grid')}
-                aria-pressed={displayMode === 'grid'}
-                className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-lg px-3 py-1.5 text-[15px] font-semibold transition-colors ${
-                  displayMode === 'grid'
-                    ? 'bg-[#0B3954] text-white shadow-sm'
-                    : 'text-[#172B4D] hover:bg-white'
-                }`}
-              >
-                <LayoutGrid className="h-4 w-4 shrink-0" />
-                <span>Lưới</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setDisplayMode('list')}
-                aria-pressed={displayMode === 'list'}
-                className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-lg px-3 py-1.5 text-[15px] font-semibold transition-colors ${
-                  displayMode === 'list'
-                    ? 'bg-[#0B3954] text-white shadow-sm'
-                    : 'text-[#172B4D] hover:bg-white'
-                }`}
-              >
-                <List className="h-4 w-4 shrink-0" />
-                <span>Danh sách</span>
-              </button>
-            </div>
-
+        {/* Single Compact Filter & Search Strip */}
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-1.5">
             <button
               type="button"
               onClick={() => setCatalogExpanded((v) => !v)}
               aria-expanded={catalogExpanded}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#DCE5F0] bg-[#F5F8FC] px-3.5 py-2 text-[15px] font-semibold text-[#172B4D] hover:bg-[#EAF3FA]"
+              className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-[15px] font-bold transition-colors ${
+                catalogExpanded
+                  ? 'bg-[#0B3954] text-white'
+                  : 'border border-[#0B3954]/25 bg-[#EAF3FA] text-[#0B3954] hover:bg-sky-100'
+              }`}
             >
+              <Layers className="h-4 w-4 shrink-0" />
+              <span>Kho mô phỏng ({SIMULATION_CATALOG.length})</span>
               {catalogExpanded ? (
-                <>
-                  <ChevronUp className="h-4 w-4 shrink-0" />
-                  <span>Thu gọn</span>
-                </>
+                <ChevronUp className="h-4 w-4 shrink-0" />
               ) : (
-                <>
-                  <ChevronDown className="h-4 w-4 shrink-0" />
-                  <span>Mở danh sách</span>
-                </>
+                <ChevronDown className="h-4 w-4 shrink-0" />
               )}
             </button>
-          </div>
-        </div>
 
-        {/* Filter Buttons & Search Toolbar (Always wraps cleanly, zero horizontal overflow) */}
-        <div className="mt-4 space-y-3 border-t border-[#EDF2F7] pt-4">
-          <div className="flex flex-wrap items-center gap-2">
             {(
               [
-                { id: 'all', label: `Tất cả (${SIMULATION_CATALOG.length})` },
+                { id: 'all', label: 'Tất cả' },
                 { id: 10, label: 'Địa lí 10' },
                 { id: 11, label: 'Địa lí 11' },
                 { id: 12, label: 'Địa lí 12' },
@@ -263,8 +164,8 @@ export const SimulationHub: React.FC<SimulationHubProps> = ({ navIntent, onOpenP
                   setFilter(g.id);
                   setCatalogExpanded(true);
                 }}
-                className={`min-h-[44px] rounded-xl px-4 py-2 text-[15px] font-semibold transition-colors ${
-                  filter === g.id
+                className={`min-h-[40px] rounded-xl px-3 py-1.5 text-[15px] font-semibold transition-colors ${
+                  filter === g.id && catalogExpanded
                     ? 'bg-[#0B3954] text-white shadow-sm'
                     : 'border border-[#DCE5F0] bg-[#F5F8FC] text-[#172B4D] hover:bg-[#EAF3FA]'
                 }`}
@@ -279,8 +180,8 @@ export const SimulationHub: React.FC<SimulationHubProps> = ({ navIntent, onOpenP
                 setFilter('favorites');
                 setCatalogExpanded(true);
               }}
-              className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-4 py-2 text-[15px] font-semibold transition-colors ${
-                filter === 'favorites'
+              className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-xl px-3 py-1.5 text-[15px] font-semibold transition-colors ${
+                filter === 'favorites' && catalogExpanded
                   ? 'bg-rose-600 text-white shadow-sm'
                   : 'border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100'
               }`}
@@ -288,21 +189,12 @@ export const SimulationHub: React.FC<SimulationHubProps> = ({ navIntent, onOpenP
               <Heart className="h-4 w-4 shrink-0" />
               <span>Yêu thích ({favoriteSimIds.length})</span>
             </button>
-
-            <button
-              type="button"
-              onClick={onOpenPresentation}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-[#087F73] px-4 py-2 text-[15px] font-semibold text-white hover:bg-[#06665C]"
-            >
-              <Presentation className="h-4 w-4 shrink-0" />
-              <span>Trình chiếu 16:9</span>
-            </button>
           </div>
 
-          {/* Search Bar + Result Counter + Clear Filters */}
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="relative min-w-0 flex-1 basis-[260px]">
-              <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#50607A]" />
+          {/* Search Input + View Toggle */}
+          <div className="flex min-w-0 flex-1 flex-wrap items-center justify-end gap-2 sm:flex-initial">
+            <div className="relative min-w-[200px] flex-1 sm:w-[270px] sm:flex-initial">
+              <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#50607A]" />
               <input
                 type="text"
                 value={searchQuery}
@@ -310,48 +202,82 @@ export const SimulationHub: React.FC<SimulationHubProps> = ({ navIntent, onOpenP
                   setSearchQuery(e.target.value);
                   setCatalogExpanded(true);
                 }}
-                placeholder="Tìm theo tên mô hình hoặc từ khóa (có dấu hoặc không dấu: nui lua, kien tao, bao, vung kinh te...)"
+                placeholder="Tìm nhanh mô hình (nui lua, kien tao...)"
                 aria-label="Tìm kiếm mô hình mô phỏng theo tên hoặc từ khóa"
-                className="min-h-[46px] w-full rounded-xl border border-[#CBD5E1] bg-white py-2 pr-10 pl-10 text-[15px] text-[#172B4D] placeholder:text-[#64748B] focus:border-[#0284C7] focus:outline-none"
+                className="min-h-[40px] w-full rounded-xl border border-[#CBD5E1] bg-white py-1.5 pr-9 pl-9 text-[15px] text-[#172B4D] placeholder:text-[#64748B] focus:border-[#0284C7] focus:outline-none"
               />
               {searchQuery && (
                 <button
                   type="button"
                   onClick={() => setSearchQuery('')}
                   aria-label="Xóa từ khóa tìm kiếm"
-                  className="absolute top-1/2 right-2.5 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-[#50607A] hover:bg-[#F5F8FC] hover:text-[#172B4D]"
+                  className="absolute top-1/2 right-2 inline-flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-lg text-[#50607A] hover:bg-[#F5F8FC] hover:text-[#172B4D]"
                 >
                   <X className="h-4 w-4" />
                 </button>
               )}
             </div>
 
-            <div className="flex flex-wrap items-center gap-3">
+            {catalogExpanded && (
+              <div
+                className="inline-flex rounded-xl border border-[#DCE5F0] bg-[#F5F8FC] p-0.5"
+                role="group"
+                aria-label="Chế độ hiển thị danh sách mô hình"
+              >
+                <button
+                  type="button"
+                  onClick={() => setDisplayMode('grid')}
+                  aria-pressed={displayMode === 'grid'}
+                  className={`inline-flex min-h-[36px] items-center gap-1 rounded-lg px-2.5 py-1 text-[15px] font-semibold transition-colors ${
+                    displayMode === 'grid'
+                      ? 'bg-[#0B3954] text-white'
+                      : 'text-[#172B4D] hover:bg-white'
+                  }`}
+                >
+                  <LayoutGrid className="h-4 w-4 shrink-0" />
+                  <span>Lưới</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDisplayMode('list')}
+                  aria-pressed={displayMode === 'list'}
+                  className={`inline-flex min-h-[36px] items-center gap-1 rounded-lg px-2.5 py-1 text-[15px] font-semibold transition-colors ${
+                    displayMode === 'list'
+                      ? 'bg-[#0B3954] text-white'
+                      : 'text-[#172B4D] hover:bg-white'
+                  }`}
+                >
+                  <List className="h-4 w-4 shrink-0" />
+                  <span>Danh sách</span>
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Expandable Responsive Card Grid OR Clean List View */}
+        {catalogExpanded && (
+          <div className="mt-3 border-t border-[#EDF2F7] pt-3">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <span className="text-[15px] font-semibold text-[#50607A]">
-                Kết quả:{' '}
+                Hiển thị{' '}
                 <strong className="font-mono text-[#0B3954]">
                   {visibleCatalog.length}/{SIMULATION_CATALOG.length}
                 </strong>{' '}
-                mô hình
+                mô hình Địa lí 2D &amp; 3D đồng bộ
               </span>
-
               {hasActiveFilters && (
                 <button
                   type="button"
                   onClick={handleClearFilters}
-                  className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-[#DCE5F0] bg-[#F5F8FC] px-3.5 py-2 text-[15px] font-semibold text-[#0B3954] hover:bg-[#EAF3FA]"
+                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-[#DCE5F0] bg-[#F5F8FC] px-3 py-1 text-[15px] font-semibold text-[#0B3954] hover:bg-[#EAF3FA]"
                 >
                   <RotateCcw className="h-4 w-4 shrink-0" />
                   <span>Xóa bộ lọc</span>
                 </button>
               )}
             </div>
-          </div>
-        </div>
 
-        {/* Responsive Card Grid OR Clean List View (NEVER 1 horizontal row, NEVER truncated titles) */}
-        {catalogExpanded && (
-          <div className="mt-5">
             {visibleCatalog.length === 0 ? (
               <div className="rounded-xl border border-[#DCE5F0] bg-[#F5F8FC] p-6 text-center">
                 <p className="text-[16px] font-semibold text-[#172B4D]">
@@ -376,95 +302,90 @@ export const SimulationHub: React.FC<SimulationHubProps> = ({ navIntent, onOpenP
             ) : displayMode === 'grid' ? (
               <div className="geo-sim-catalog-container">
                 <div className="geo-sim-card-grid">
-                {visibleCatalog.map((sim) => {
-                  const isSelected = sim.id === activeSimId;
-                  const isFav = favoriteSimIds.includes(sim.id);
+                  {visibleCatalog.map((sim) => {
+                    const isSelected = sim.id === activeSimId;
+                    const isFav = favoriteSimIds.includes(sim.id);
 
-                  return (
-                    <article
-                      key={sim.id}
-                      className={`flex min-w-0 flex-col justify-between rounded-2xl border p-4 transition-all ${
-                        isSelected
-                          ? 'border-[#0B3954] bg-[#F0F7FD] ring-2 ring-[#0B3954]/20 shadow-[0_4px_14px_rgba(11,57,84,0.10)]'
-                          : 'border-[#DCE5F0] bg-white hover:border-[#0284C7] hover:shadow-sm'
-                      }`}
-                    >
-                      <div className="min-w-0">
-                        {/* Top metadata row (Zero-pill clean text + Favorite button) */}
-                        <div className="flex items-start justify-between gap-2">
-                          <div className="min-w-0 flex-1 text-[15px] font-semibold leading-snug text-[#087F73]">
-                            <span>Địa lí {sim.grade}</span>
-                            <span className="mx-1.5 text-[#94A3B8]" aria-hidden="true">
-                              ·
-                            </span>
-                            <span className="font-medium text-[#50607A]">{sim.chapter}</span>
+                    return (
+                      <article
+                        key={sim.id}
+                        className={`flex min-w-0 flex-col justify-between rounded-2xl border p-4 transition-all ${
+                          isSelected
+                            ? 'border-[#0B3954] bg-[#F0F7FD] ring-2 ring-[#0B3954]/20 shadow-[0_4px_14px_rgba(11,57,84,0.10)]'
+                            : 'border-[#DCE5F0] bg-white hover:border-[#0284C7] hover:shadow-sm'
+                        }`}
+                      >
+                        <div className="min-w-0">
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="min-w-0 flex-1 text-[15px] font-semibold leading-snug text-[#087F73]">
+                              <span>Địa lí {sim.grade}</span>
+                              <span className="mx-1.5 text-[#94A3B8]" aria-hidden="true">
+                                ·
+                              </span>
+                              <span className="font-medium text-[#50607A]">{sim.chapter}</span>
+                            </div>
+
+                            <button
+                              type="button"
+                              onClick={() => toggleFavoriteSim(sim.id)}
+                              aria-label={isFav ? `Bỏ yêu thích ${sim.title}` : `Lưu yêu thích ${sim.title}`}
+                              aria-pressed={isFav}
+                              title={isFav ? 'Bỏ khỏi yêu thích' : 'Lưu vào yêu thích'}
+                              className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border transition-colors ${
+                                isFav
+                                  ? 'border-rose-200 bg-rose-50 text-rose-600 hover:bg-rose-100'
+                                  : 'border-[#DCE5F0] bg-[#F5F8FC] text-[#50607A] hover:bg-white hover:text-rose-600'
+                              }`}
+                            >
+                              <Heart className={`h-4 w-4 ${isFav ? 'fill-rose-600' : ''}`} />
+                            </button>
                           </div>
+
+                          <h3 className="mt-2 break-words whitespace-normal text-[17px] font-bold leading-snug text-[#172B4D]">
+                            {sim.title}
+                          </h3>
+
+                          <p className="mt-2 break-words whitespace-normal text-[15px] leading-relaxed text-[#50607A]">
+                            {sim.shortDesc}
+                          </p>
+                        </div>
+
+                        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#E2E8F0] pt-3">
+                          <span
+                            className={`inline-flex items-center gap-1.5 text-[15px] font-semibold ${
+                              isSelected ? 'text-[#0B3954]' : 'text-[#50607A]'
+                            }`}
+                          >
+                            {isSelected ? (
+                              <>
+                                <CheckCircle2 className="h-4 w-4 shrink-0 text-[#087F73]" />
+                                <span>Đang chọn</span>
+                              </>
+                            ) : (
+                              <span>2D &amp; 3D đồng bộ</span>
+                            )}
+                          </span>
 
                           <button
                             type="button"
-                            onClick={() => toggleFavoriteSim(sim.id)}
-                            aria-label={isFav ? `Bỏ yêu thích ${sim.title}` : `Lưu yêu thích ${sim.title}`}
-                            aria-pressed={isFav}
-                            title={isFav ? 'Bỏ khỏi yêu thích' : 'Lưu vào yêu thích'}
-                            className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border transition-colors ${
-                              isFav
-                                ? 'border-rose-200 bg-rose-50 text-rose-600 hover:bg-rose-100'
-                                : 'border-[#DCE5F0] bg-[#F5F8FC] text-[#50607A] hover:bg-white hover:text-rose-600'
+                            onClick={() => handleOpenSimulation(sim.id, true)}
+                            className={`inline-flex min-h-[42px] items-center gap-1.5 rounded-xl px-4 py-2 text-[15px] font-semibold transition-colors ${
+                              isSelected
+                                ? 'bg-[#087F73] text-white hover:bg-[#06665C]'
+                                : 'bg-[#0B3954] text-white hover:bg-[#092D43]'
                             }`}
                           >
-                            <Heart className={`h-4 w-4 ${isFav ? 'fill-rose-600' : ''}`} />
+                            <span>{isSelected ? 'Đang mở' : 'Mở mô hình'}</span>
+                            <ArrowRight className="h-4 w-4 shrink-0" />
                           </button>
                         </div>
-
-                        {/* Full Model Title — NEVER truncated or ellipsized */}
-                        <h2 className="mt-2 break-words whitespace-normal text-[17px] font-bold leading-snug text-[#172B4D]">
-                          {sim.title}
-                        </h2>
-
-                        {/* Main Simulation Content Summary */}
-                        <p className="mt-2 break-words whitespace-normal text-[15px] leading-relaxed text-[#50607A]">
-                          {sim.shortDesc}
-                        </p>
-                      </div>
-
-                      {/* Card Footer: Selected status + Open button */}
-                      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#E2E8F0] pt-3">
-                        <span
-                          className={`inline-flex items-center gap-1.5 text-[15px] font-semibold ${
-                            isSelected ? 'text-[#0B3954]' : 'text-[#50607A]'
-                          }`}
-                        >
-                          {isSelected ? (
-                            <>
-                              <CheckCircle2 className="h-4 w-4 shrink-0 text-[#087F73]" />
-                              <span>Đang chọn</span>
-                            </>
-                          ) : (
-                            <span>2D & 3D đồng bộ</span>
-                          )}
-                        </span>
-
-                        <button
-                          type="button"
-                          onClick={() => handleOpenSimulation(sim.id, true)}
-                          className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-4 py-2 text-[15px] font-semibold transition-colors ${
-                            isSelected
-                              ? 'bg-[#087F73] text-white hover:bg-[#06665C]'
-                              : 'bg-[#0B3954] text-white hover:bg-[#092D43]'
-                          }`}
-                        >
-                          <span>{isSelected ? 'Xem khung mô phỏng' : 'Mở mô hình'}</span>
-                          <ArrowRight className="h-4 w-4 shrink-0" />
-                        </button>
-                      </div>
-                    </article>
-                  );
-                })}
+                      </article>
+                    );
+                  })}
                 </div>
               </div>
             ) : (
-              /* Clean List View */
-              <div className="space-y-3">
+              <div className="space-y-2.5">
                 {visibleCatalog.map((sim) => {
                   const isSelected = sim.id === activeSimId;
                   const isFav = favoriteSimIds.includes(sim.id);
@@ -497,9 +418,9 @@ export const SimulationHub: React.FC<SimulationHubProps> = ({ navIntent, onOpenP
                             </>
                           )}
                         </div>
-                        <h2 className="mt-1 break-words whitespace-normal text-[17px] font-bold leading-snug text-[#172B4D]">
+                        <h3 className="mt-1 break-words whitespace-normal text-[17px] font-bold leading-snug text-[#172B4D]">
                           {sim.title}
-                        </h2>
+                        </h3>
                         <p className="mt-1 break-words whitespace-normal text-[15px] leading-relaxed text-[#50607A]">
                           {sim.shortDesc}
                         </p>
@@ -511,7 +432,7 @@ export const SimulationHub: React.FC<SimulationHubProps> = ({ navIntent, onOpenP
                           onClick={() => toggleFavoriteSim(sim.id)}
                           aria-label={isFav ? `Bỏ yêu thích ${sim.title}` : `Lưu yêu thích ${sim.title}`}
                           aria-pressed={isFav}
-                          className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border px-3.5 py-2 text-[15px] font-semibold transition-colors ${
+                          className={`inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border px-3.5 py-2 text-[15px] font-semibold transition-colors ${
                             isFav
                               ? 'border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100'
                               : 'border-[#DCE5F0] bg-[#F5F8FC] text-[#172B4D] hover:bg-white'
@@ -524,11 +445,11 @@ export const SimulationHub: React.FC<SimulationHubProps> = ({ navIntent, onOpenP
                         <button
                           type="button"
                           onClick={() => handleOpenSimulation(sim.id, true)}
-                          className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-4 py-2 text-[15px] font-semibold text-white transition-colors ${
+                          className={`inline-flex min-h-[42px] items-center gap-1.5 rounded-xl px-4 py-2 text-[15px] font-semibold text-white transition-colors ${
                             isSelected ? 'bg-[#087F73] hover:bg-[#06665C]' : 'bg-[#0B3954] hover:bg-[#092D43]'
                           }`}
                         >
-                          <span>{isSelected ? 'Xem mô phỏng' : 'Mở mô hình'}</span>
+                          <span>{isSelected ? 'Đang mở' : 'Mở mô hình'}</span>
                           <ArrowRight className="h-4 w-4 shrink-0" />
                         </button>
                       </div>
@@ -541,8 +462,8 @@ export const SimulationHub: React.FC<SimulationHubProps> = ({ navIntent, onOpenP
         )}
       </section>
 
-      {/* ==================== SYNCHRONIZED 2D & 3D SIMULATION WORKSPACE ==================== */}
-      <div ref={stageSectionRef} className="min-w-0 scroll-mt-20">
+      {/* ==================== UNIFIED SYNCHRONIZED 2D & 3D SIMULATION WORKSPACE ==================== */}
+      <div ref={stageSectionRef} className="min-w-0 scroll-mt-16">
         <SimulationLayout
           onOpenPresentation={onOpenPresentation}
           onChooseAnotherModel={handleChooseAnotherModel}

@@ -63,6 +63,9 @@ export interface SimulationParams {
   selectedObjectId: string | null;
   showLabels: boolean;
   showNarration: boolean;
+  showReferenceLines: boolean;
+  effectsEnabled: boolean;
+  lightingIntensity: number; // 0.7..1.4
   labelScale: number; // 1..1.4
   graphicsQuality: GraphicsQuality;
   reducedMotion: boolean;
@@ -120,6 +123,9 @@ const DEFAULT_PARAMS: Omit<SimulationParams, 'favoriteSimIds'> = {
   selectedObjectId: null,
   showLabels: true,
   showNarration: true,
+  showReferenceLines: true,
+  effectsEnabled: true,
+  lightingIntensity: 1,
   labelScale: 1,
   graphicsQuality: 'auto',
   reducedMotion: false,
@@ -180,6 +186,12 @@ export const useSimulationStore = create<SimulationStore>((set) => ({
       viewMode: state.viewMode,
       graphicsQuality: state.graphicsQuality,
       reducedMotion: state.reducedMotion,
+      showLabels: state.showLabels,
+      showNarration: state.showNarration,
+      showReferenceLines: state.showReferenceLines,
+      effectsEnabled: state.effectsEnabled,
+      lightingIntensity: state.lightingIntensity,
+      labelScale: state.labelScale,
       favoriteSimIds: state.favoriteSimIds,
       cameraPreset: 'default',
       cameraPresetNonce: state.cameraPresetNonce + 1,

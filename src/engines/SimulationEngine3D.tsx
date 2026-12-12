@@ -174,15 +174,18 @@ export const SimulationEngine3D: React.FC<SimulationEngine3DProps> = ({
     };
     controls.addEventListener('start', onControlStart);
 
-    // Balanced scientific lighting: Warm key + Cool hemisphere sky/ground + subtle rim
+    const baseHemiIntensity = isSpace ? 0.72 : 0.95;
+    const baseKeyIntensity = isSpace ? 1.8 : 1.75;
+    const baseRimIntensity = 0.45;
+
     const hemi = new THREE.HemisphereLight(
       isSpace ? 0xc8e4ff : 0xf0f9ff,
       isSpace ? 0x162438 : 0x5c6b57,
-      isSpace ? 0.72 : 0.95
+      baseHemiIntensity
     );
     scene.add(hemi);
 
-    const keyLight = new THREE.DirectionalLight(0xfff6e5, isSpace ? 1.8 : 1.75);
+    const keyLight = new THREE.DirectionalLight(0xfff6e5, baseKeyIntensity);
     keyLight.position.set(9, 13, 8);
     if (renderer.shadowMap.enabled) {
       keyLight.castShadow = true;
@@ -197,9 +200,36 @@ export const SimulationEngine3D: React.FC<SimulationEngine3DProps> = ({
     }
     scene.add(keyLight);
 
-    const rimLight = new THREE.DirectionalLight(0x93c5fd, 0.45);
+    const rimLight = new THREE.DirectionalLight(0x93c5fd, baseRimIntensity);
     rimLight.position.set(-9, 6, -7);
     scene.add(rimLight);
+
+    // Subtle scientific reference grid / orbital plane ring controlled live by showReferenceLines
+    const referenceGroup = new THREE.Group();
+    if (isSpace) {
+      const refRing = new THREE.Mesh(
+        new THREE.RingGeometry(4.65, 4.71, 64),
+        new THREE.MeshBasicMaterial({
+          color: 0x38bdf8,
+          side: THREE.DoubleSide,
+          transparent: true,
+          opacity: 0.28,
+        })
+      );
+      refRing.rotation.x = -Math.PI / 2;
+      referenceGroup.add(refRing);
+    } else {
+      const refGrid = new THREE.GridHelper(13, 13, 0x64748b, 0x94a3b8);
+      refGrid.position.y = -0.92;
+      const gridMats = Array.isArray(refGrid.material) ? refGrid.material : [refGrid.material];
+      gridMats.forEach((m) => {
+        m.transparent = true;
+        m.opacity = 0.24;
+      });
+      referenceGroup.add(refGrid);
+    }
+    referenceGroup.visible = useSimulationStore.getState().showReferenceLines;
+    scene.add(referenceGroup);
 
     const root = new THREE.Group();
     scene.add(root);
@@ -2420,10 +2450,20 @@ export const SimulationEngine3D: React.FC<SimulationEngine3DProps> = ({
           selectionRing.visible = false;
         }
       }
-      if (selectionRing.visible && !s.reducedMotion) {
+      if (selectionRing.visible && s.effectsEnabled && !s.reducedMotion) {
         const pulse = 1 + Math.sin(now * 0.006) * 0.14;
         selectionRing.scale.set(pulse, pulse, 1);
+      } else if (selectionRing.visible) {
+        selectionRing.scale.set(1, 1, 1);
       }
+
+      // Live lighting, reference guides & atmosphere intensity updates (zero scene rebuild)
+      const lightScale = Math.max(0.65, Math.min(1.45, s.lightingIntensity || 1));
+      keyLight.intensity = baseKeyIntensity * lightScale;
+      hemi.intensity = baseHemiIntensity * (0.7 + 0.3 * lightScale);
+      rimLight.intensity = baseRimIntensity * (s.effectsEnabled ? lightScale : 0.65);
+      renderer.toneMappingExposure = 0.92 + 0.14 * lightScale;
+      referenceGroup.visible = s.showReferenceLines;
 
       // Check for newly triggered camera preset
       if (s.cameraPresetNonce !== lastPresetNonce) {
@@ -2462,10 +2502,11 @@ export const SimulationEngine3D: React.FC<SimulationEngine3DProps> = ({
       controls.autoRotate = s.autoRotate && !s.reducedMotion;
       controls.autoRotateSpeed = 1.25;
 
-      if (s.isPlaying && !s.reducedMotion) {
-        simTime += dt * s.speed;
+      const allowMotion = s.isPlaying && !s.reducedMotion;
+      if (allowMotion) {
+        simTime += dt * s.speed * (s.effectsEnabled ? 1 : 0.45);
       }
-      animateScene(simTime, s.isPlaying && !s.reducedMotion ? dt : 0);
+      animateScene(simTime, allowMotion ? dt : 0);
       controls.update();
       renderer.render(scene, camera);
 
@@ -2515,6 +2556,7 @@ export const SimulationEngine3D: React.FC<SimulationEngine3DProps> = ({
       renderer.domElement.removeEventListener('pointerdown', onPointerDown);
       renderer.domElement.removeEventListener('pointerup', onPointerUp);
       controls.dispose();
+      disposeGroup(referenceGroup);
       disposeGroup(root);
       envTex.dispose();
       pmrem.dispose();
@@ -2537,7 +2579,7 @@ export const SimulationEngine3D: React.FC<SimulationEngine3DProps> = ({
 
   if (webglError) {
     return (
-      <div className="flex h-full min-h-[360px] flex-col items-center justify-center rounded-xl border border-[#DCE5F0] bg-[#0B3954] p-6 text-center text-white">
+      <div className="flex h-full min-h-[240px] flex-col items-center justify-center rounded-xl border border-[#DCE5F0] bg-[#0B3954] p-6 text-center text-white">
         <p className="max-w-md text-[15px]">{webglError}</p>
         {onFallback2D && (
           <button
@@ -2554,7 +2596,7 @@ export const SimulationEngine3D: React.FC<SimulationEngine3DProps> = ({
   const isSpace = SPACE_SIM_IDS.has(activeSimId);
 
   return (
-    <div className="relative h-full min-h-[360px] w-full overflow-hidden rounded-xl border border-[#DCE5F0] bg-[#E4F0FA]">
+    <div className="relative h-full min-h-[240px] w-full overflow-hidden rounded-xl border border-[#DCE5F0] bg-[#E4F0FA]">
       <div ref={containerRef} className="h-full w-full" aria-label="Khung mô phỏng 3D tương tác WebGL" />
 
       {/* 3D-to-2D Projected Collision-Free Interactive Labels (Zero backdrop-filter, >= 15px) */}

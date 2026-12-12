@@ -34,7 +34,7 @@ export const SimulationEngine2D: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    if (!state.isPlaying || state.reducedMotion) return;
+    if (!state.isPlaying || state.reducedMotion || !state.effectsEnabled) return;
     let raf = 0;
     let last = performance.now();
     const loop = (now: number) => {
@@ -45,7 +45,7 @@ export const SimulationEngine2D: React.FC = () => {
     };
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
-  }, [state.isPlaying, state.speed, state.reducedMotion]);
+  }, [state.isPlaying, state.speed, state.reducedMotion, state.effectsEnabled]);
 
   const W = 640;
   const H = 390;
@@ -182,15 +182,17 @@ export const SimulationEngine2D: React.FC = () => {
   const summitTemp = Number((state.temperature - (peakHeightM / 100) * 0.6).toFixed(1));
   const leewardTemp = Number((summitTemp + (peakHeightM / 100) * 1.0).toFixed(1));
 
+  const isDarkSpaceBg = ['earth-motion', 'earth-interior', 'tides-waves', 'ocean-currents'].includes(state.activeSimId);
+
   return (
     <div
       ref={wrapperRef}
-      className="relative h-full min-h-[320px] w-full min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white sm:min-h-[380px]"
+      className="relative h-full min-h-[240px] w-full min-w-0 overflow-hidden rounded-xl border border-[#DCE5F0] bg-white"
     >
       <svg
         viewBox={`0 0 ${W} ${H}`}
         preserveAspectRatio="xMidYMid meet"
-        className="h-full min-h-[320px] w-full select-none sm:min-h-[380px]"
+        className="h-full min-h-[240px] w-full select-none"
         role="img"
         aria-label={`Sơ đồ mô phỏng 2D: ${state.activeSimId}`}
       >
@@ -215,12 +217,25 @@ export const SimulationEngine2D: React.FC = () => {
         <rect
           width={W}
           height={H}
-          fill={
-            ['earth-motion', 'earth-interior', 'tides-waves', 'ocean-currents'].includes(state.activeSimId)
-              ? 'url(#spaceGrad)'
-              : 'url(#skyGrad)'
-          }
+          fill={isDarkSpaceBg ? 'url(#spaceGrad)' : 'url(#skyGrad)'}
         />
+
+        {/* Optional subtle reference coordinate grid */}
+        {state.showReferenceLines && (
+          <g
+            stroke={isDarkSpaceBg ? 'rgba(148, 163, 184, 0.14)' : 'rgba(11, 57, 84, 0.08)'}
+            strokeWidth={1}
+            strokeDasharray="4 6"
+            pointerEvents="none"
+          >
+            {[128, 256, 384, 512].map((x) => (
+              <line key={`rx-${x}`} x1={x} y1={0} x2={x} y2={H} />
+            ))}
+            {[98, 195, 292].map((y) => (
+              <line key={`ry-${y}`} x1={0} y1={y} x2={W} y2={y} />
+            ))}
+          </g>
+        )}
 
         {/* 1. EARTH MOTION 2D */}
         {state.activeSimId === 'earth-motion' && (

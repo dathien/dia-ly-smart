@@ -22,6 +22,7 @@ export interface NavIntent {
   simFilter?: 'all' | 'favorites' | GradeLevel;
   simId?: string;
   atlasScope?: 'vietnam' | 'world' | 'gis';
+  studioSection?: string;
   practiceMode?: 'grade-drill' | 'thpt-2026-mock' | 'calc-drill' | 'wrong-review';
   examTab?: 'overview' | 'wizard' | 'bank' | 'standards' | 'archives' | 'omr';
   examStep?: number;

@@ -2,6 +2,14 @@ import React, { useEffect, useRef, useState } from 'react';
 import { MathfieldElement } from 'mathlive';
 import { Check, Copy, Edit3, Plus, RotateCcw, Sigma, Trash2, X } from 'lucide-react';
 
+// Point MathLive explicitly to static public assets so fonts & sounds load reliably
+// in Vite dev (where pre-bundled deps live under /node_modules/.vite/deps/),
+// production builds, and offline PWA mode.
+const BASE_URL = (import.meta.env.BASE_URL || '/').replace(/\/$/, '');
+const ASSET_ORIGIN = typeof window !== 'undefined' ? window.location.origin : '';
+MathfieldElement.fontsDirectory = `${ASSET_ORIGIN}${BASE_URL}/mathlive/fonts`;
+MathfieldElement.soundsDirectory = `${ASSET_ORIGIN}${BASE_URL}/mathlive/sounds`;
+
 interface GeoSymbolButton {
   label: string;
   title: string;

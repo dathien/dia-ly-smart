@@ -6,9 +6,12 @@ import type { Feature, FeatureCollection, LineString, Point, Polygon } from 'geo
 import {
   AlertTriangle,
   Box,
+  ChevronDown,
+  ChevronUp,
   Compass,
   Eye,
   EyeOff,
+  GripHorizontal,
   Layers,
   Loader2,
   Map as MapIcon,
@@ -23,6 +26,7 @@ import {
 } from 'lucide-react';
 import { resolveLabelLayout, ManagedLabelInput } from '../core/GlobalLabelManager';
 import {
+  ATLAS_LAYERS,
   AtlasScope,
   getHighlightedCountriesGeoJSON,
   getNaturalEarthGeoJSON,
@@ -42,9 +46,14 @@ import {
   VIETNAM_SOIL_ZONES_GEOJSON,
   VIETNAM_THEMATIC_GIS_POINTS,
   VIETNAM_TRANSPORT_GEOJSON,
+  WORLD_ATLAS_LAYERS,
+  WORLD_CLIMATE_BANDS_GEOJSON,
   WORLD_CONTINENT_MARKERS,
   WORLD_COUNTRIES_ATLAS,
+  WORLD_MAJOR_CITIES,
+  WORLD_OCEAN_CURRENTS_GEOJSON,
   WORLD_PHYSICAL_RIVERS_GEOJSON,
+  WORLD_RELIEF_FEATURES,
   WORLD_TRADE_ROUTES_GEOJSON,
 } from '../data/vietnamMapData';
 
@@ -83,6 +92,25 @@ export interface VietnamMapLibreHandle {
   capturePng: () => string | null;
 }
 
+export interface ExtraMapMarker {
+  id: string;
+  label?: string;
+  badge?: string;
+  lat: number;
+  lon: number;
+  color: string;
+  showLabel?: boolean;
+  isSelected?: boolean;
+  onClick?: () => void;
+}
+
+export interface SyncedCameraState {
+  center: [number, number];
+  zoom: number;
+  sourceId: string;
+  nonce: number;
+}
+
 interface VietnamMapLibreProps {
   mode: MapModeId;
   onModeChange?: (mode: MapModeId) => void;
@@ -90,6 +118,7 @@ interface VietnamMapLibreProps {
   focusCountryId?: string | null;
   enabledLayers: Set<string>;
   layerOpacity?: number;
+  layerOpacities?: Record<string, number>;
   historicalEraId?: string;
   historicalEventId?: string;
   lessonPresetId?: string;
@@ -97,12 +126,26 @@ interface VietnamMapLibreProps {
   measureMode?: 'none' | 'distance' | 'area';
   measurePoints?: { lat: number; lon: number }[];
   onMapClickMeasure?: (pt: { lat: number; lon: number }) => void;
+  onMapClickCoord?: (pt: { lat: number; lon: number }) => void;
   selectedFeature?: SelectedMapFeature | null;
   onSelectFeature?: (feat: SelectedMapFeature | null) => void;
   onDemStatusChange?: (status: 'online' | 'offline-fallback') => void;
   compact?: boolean;
   heightClass?: string;
   mapHandleRef?: React.MutableRefObject<VietnamMapLibreHandle | null>;
+  forcedViewMode?: '2d' | '3d';
+  hideModeSwitch?: boolean;
+  hideBuiltInLabels?: boolean;
+  hideBuiltInMarkers?: boolean;
+  externalShowLegend?: boolean;
+  onExternalShowLegendChange?: (visible: boolean) => void;
+  hideTopToolbar?: boolean;
+  extraMarkers?: ExtraMapMarker[];
+  extraGeoJson?: FeatureCollection | null;
+  cameraInstanceId?: string;
+  syncCamera?: SyncedCameraState | null;
+  onCameraChange?: (cam: { center: [number, number]; zoom: number; pitch: number; bearing: number }) => void;
+  fontScale?: number;
 }
 
 const THEMATIC_POINT_LAYERS = [
@@ -184,6 +227,7 @@ export const VietnamMapLibre: React.FC<VietnamMapLibreProps> = ({
   focusCountryId = null,
   enabledLayers,
   layerOpacity = 85,
+  layerOpacities,
   historicalEraId = HISTORICAL_ERAS[0].id,
   historicalEventId = HISTORICAL_EVENTS[0].id,
   lessonPresetId = LESSON_MAP_PRESETS[0].id,
@@ -191,28 +235,56 @@ export const VietnamMapLibre: React.FC<VietnamMapLibreProps> = ({
   measureMode = 'none',
   measurePoints = [],
   onMapClickMeasure,
+  onMapClickCoord,
   selectedFeature = null,
   onSelectFeature,
   onDemStatusChange,
   compact = false,
   heightClass,
   mapHandleRef,
+  forcedViewMode,
+  hideModeSwitch = false,
+  hideBuiltInLabels = false,
+  hideBuiltInMarkers = false,
+  externalShowLegend,
+  onExternalShowLegendChange,
+  hideTopToolbar = false,
+  extraMarkers = [],
+  extraGeoJson = null,
+  cameraInstanceId = 'main',
+  syncCamera = null,
+  onCameraChange,
+  fontScale = 1,
 }) => {
   const wrapperRef = useRef<HTMLDivElement | null>(null);
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
+  const suppressSyncRef = useRef(false);
 
   const [mapStatus, setMapStatus] = useState<'loading' | 'ready' | 'error'>('loading');
   const [mapErrorMsg, setMapErrorMsg] = useState<string | null>(null);
   const [retryNonce, setRetryNonce] = useState(0);
   const [demStatus, setDemStatus] = useState<'online' | 'offline-fallback'>('online');
 
-  const [is3D, setIs3D] = useState(mode === 'terrain-3d');
+  const [is3D, setIs3D] = useState(forcedViewMode ? forcedViewMode === '3d' : mode === 'terrain-3d');
   const [exaggeration, setExaggeration] = useState(2.2);
   const [useTopoTiles, setUseTopoTiles] = useState(false);
-  const [showLabels, setShowLabels] = useState(true);
-  const [showLegend, setShowLegend] = useState(!compact);
+  const [showLabels, setShowLabels] = useState(!hideBuiltInLabels);
+  const [internalShowLegend, setInternalShowLegend] = useState(!compact);
+  const [legendCollapsed, setLegendCollapsed] = useState(false);
+  const [legendOffset, setLegendOffset] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
+  const dragStateRef = useRef<{ startX: number; startY: number; origX: number; origY: number } | null>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
+
+  const showLegend = externalShowLegend !== undefined ? externalShowLegend : internalShowLegend;
+  const setShowLegend = useCallback(
+    (next: boolean | ((prev: boolean) => boolean)) => {
+      const val = typeof next === 'function' ? next(showLegend) : next;
+      if (onExternalShowLegendChange) onExternalShowLegendChange(val);
+      else setInternalShowLegend(val);
+    },
+    [showLegend, onExternalShowLegendChange]
+  );
 
   const [cursorCoord, setCursorCoord] = useState<{ lat: number; lon: number } | null>(null);
   const [viewMeta, setViewMeta] = useState({ zoom: 4.9, pitch: 0, bearing: 0 });
@@ -223,6 +295,10 @@ export const VietnamMapLibre: React.FC<VietnamMapLibreProps> = ({
   measureModeRef.current = measureMode;
   const onMapClickMeasureRef = useRef(onMapClickMeasure);
   onMapClickMeasureRef.current = onMapClickMeasure;
+  const onMapClickCoordRef = useRef(onMapClickCoord);
+  onMapClickCoordRef.current = onMapClickCoord;
+  const onCameraChangeRef = useRef(onCameraChange);
+  onCameraChangeRef.current = onCameraChange;
   const onDemStatusChangeRef = useRef(onDemStatusChange);
   onDemStatusChangeRef.current = onDemStatusChange;
 
@@ -289,58 +365,99 @@ export const VietnamMapLibre: React.FC<VietnamMapLibreProps> = ({
       badgeKind?: 'sovereign' | 'capital' | 'peak' | 'heritage' | 'event' | 'standard';
     }[] = [];
 
-    // World & Continents Scope
+    // World & Continents Scope — strictly isolated to enabled WORLD_ATLAS_LAYERS
     if (effectiveScope === 'world') {
-      for (const c of WORLD_CONTINENT_MARKERS) {
+      if (enabledLayers.has('w-chau-luc')) {
+        for (const c of WORLD_CONTINENT_MARKERS) {
+          items.push({
+            id: c.id,
+            name: c.name,
+            shortName: c.shortName ?? c.name,
+            lat: c.lat,
+            lon: c.lon,
+            category: c.category,
+            priority: c.priority,
+            minZoom: 1.0,
+            accentColor: c.accentColor,
+            summary: c.summary,
+            details: c.details,
+            meta: c.source,
+            badgeKind: c.layer === 'bien-dao' ? 'sovereign' : 'standard',
+          });
+        }
         items.push({
-          id: c.id,
-          name: c.name,
-          shortName: c.shortName ?? c.name,
-          lat: c.lat,
-          lon: c.lon,
-          category: c.category,
-          priority: c.priority,
-          minZoom: 1.0,
-          accentColor: c.accentColor,
-          summary: c.summary,
-          details: c.details,
-          meta: c.source,
-          badgeKind: c.layer === 'bien-dao' ? 'sovereign' : 'standard',
-        });
-      }
-      for (const country of WORLD_COUNTRIES_ATLAS) {
-        items.push({
-          id: `world-${country.id}`,
-          name: country.name,
-          shortName: country.shortName,
-          lat: country.center[1],
-          lon: country.center[0],
-          category: country.gradeRef,
-          priority: 85,
-          minZoom: 2.2,
-          accentColor: country.color,
-          summary: country.summary,
-          details: [country.physicalProfile, country.economicProfile],
-          meta: country.source,
+          id: 'world-vn',
+          name: 'Việt Nam (Đông Nam Á)',
+          shortName: 'Việt Nam',
+          lat: 16.2,
+          lon: 107.8,
+          category: 'Đông Nam Á · Quốc gia',
+          priority: 96,
+          minZoom: 1.2,
+          accentColor: '#DC2626',
+          summary: 'Việt Nam nằm ở rìa phía Đông bán đảo Đông Dương, giáp Biển Đông với hai quần đảo Hoàng Sa và Trường Sa.',
+          details: ['Diện tích đất liền ~331 344 km²', 'Đường bờ biển dài 3 260 km'],
+          meta: 'Natural Earth 1:50m',
           badgeKind: 'capital',
         });
       }
-      // Keep Vietnam visible on world map
-      items.push({
-        id: 'world-vn',
-        name: 'Việt Nam (Hà Nội · Hoàng Sa · Trường Sa)',
-        shortName: 'Việt Nam',
-        lat: 16.2,
-        lon: 107.8,
-        category: 'Đông Nam Á · Lãnh thổ Việt Nam',
-        priority: 98,
-        minZoom: 1.2,
-        accentColor: '#DC2626',
-        summary: 'Việt Nam nằm ở rìa phía Đông bán đảo Đông Dương, giáp Biển Đông với hai quần đảo Hoàng Sa và Trường Sa.',
-        details: ['Diện tích đất liền ~331 344 km²', 'Đường bờ biển dài 3 260 km'],
-        meta: 'Natural Earth 1:50m',
-        badgeKind: 'capital',
-      });
+      if (enabledLayers.has('w-thu-do-do-thi')) {
+        for (const city of WORLD_MAJOR_CITIES) {
+          items.push({
+            id: city.id,
+            name: city.name,
+            shortName: city.shortName ?? city.name,
+            lat: city.lat,
+            lon: city.lon,
+            category: city.category,
+            priority: city.priority,
+            minZoom: city.minZoom,
+            accentColor: city.accentColor,
+            summary: city.summary,
+            details: city.details,
+            meta: city.source,
+            badgeKind: 'capital',
+          });
+        }
+      }
+      if (enabledLayers.has('w-dia-hinh')) {
+        for (const rf of WORLD_RELIEF_FEATURES) {
+          items.push({
+            id: rf.id,
+            name: rf.name,
+            shortName: rf.shortName ?? rf.name,
+            lat: rf.lat,
+            lon: rf.lon,
+            category: rf.category,
+            priority: rf.priority,
+            minZoom: rf.minZoom,
+            accentColor: rf.accentColor,
+            summary: rf.summary,
+            details: rf.details,
+            meta: rf.source,
+            badgeKind: 'peak',
+          });
+        }
+      }
+      if (enabledLayers.has('w-trung-tam-kt')) {
+        for (const country of WORLD_COUNTRIES_ATLAS) {
+          items.push({
+            id: `world-${country.id}`,
+            name: country.name,
+            shortName: country.shortName,
+            lat: country.center[1],
+            lon: country.center[0],
+            category: `Trung tâm kinh tế · ${country.gradeRef}`,
+            priority: 88,
+            minZoom: 1.4,
+            accentColor: country.color,
+            summary: country.summary,
+            details: [country.physicalProfile, country.economicProfile],
+            meta: country.source,
+            badgeKind: 'standard',
+          });
+        }
+      }
       return items;
     }
 
@@ -479,14 +596,14 @@ export const VietnamMapLibre: React.FC<VietnamMapLibreProps> = ({
       return items;
     }
 
-    // Standard Vietnam Geographic Modes: administrative, physical, terrain-3d, lesson
+    // Standard Vietnam Geographic Modes: strictly driven by enabledLayers
     for (const p of VIETNAM_PLACES_DATASET) {
-      const alwaysShow = p.id === 'hs' || p.id === 'ts' || p.id === 'hn' || p.id === 'hcm' || p.id === 'dn';
+      const isSovereign = p.id === 'hs' || p.id === 'ts';
       const layerVisible =
-        alwaysShow ||
+        (isSovereign && (enabledLayers.has('bien-dao') || enabledLayers.has('vi-tri'))) ||
         enabledLayers.has(p.layer) ||
-        (mode === 'physical' && (p.layer === 'dia-hinh' || p.layer === 'vi-tri' || p.layer === 'bien-dao')) ||
-        (mode === 'terrain-3d' && (p.layer === 'dia-hinh' || p.layer === 'vi-tri' || p.layer === 'bien-dao'));
+        (mode === 'physical' && enabledLayers.has('dia-hinh') && p.layer === 'dia-hinh') ||
+        (mode === 'terrain-3d' && enabledLayers.has('dia-hinh') && p.layer === 'dia-hinh');
 
       if (!layerVisible) continue;
 
@@ -692,6 +809,8 @@ export const VietnamMapLibre: React.FC<VietnamMapLibreProps> = ({
             graticule: { type: 'geojson', data: GRATICULE_GEOJSON },
             'world-rivers': { type: 'geojson', data: WORLD_PHYSICAL_RIVERS_GEOJSON },
             'world-trade': { type: 'geojson', data: WORLD_TRADE_ROUTES_GEOJSON },
+            'world-climate': { type: 'geojson', data: WORLD_CLIMATE_BANDS_GEOJSON },
+            'world-currents': { type: 'geojson', data: WORLD_OCEAN_CURRENTS_GEOJSON },
             'hypsometric-zones': { type: 'geojson', data: VIETNAM_HYPSOMETRIC_ZONES },
             'vn-soils': { type: 'geojson', data: VIETNAM_SOIL_ZONES_GEOJSON },
             'vn-rivers': { type: 'geojson', data: VIETNAM_RIVERS_GEOJSON },
@@ -703,6 +822,7 @@ export const VietnamMapLibre: React.FC<VietnamMapLibreProps> = ({
             'historical-zones': { type: 'geojson', data: EMPTY_FC },
             'historical-lines': { type: 'geojson', data: EMPTY_FC },
             'measure-geo': { type: 'geojson', data: EMPTY_FC },
+            'extra-studio-geo': { type: 'geojson', data: EMPTY_FC },
             'terrarium-dem': {
               type: 'raster-dem',
               tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],
@@ -860,6 +980,16 @@ export const VietnamMapLibre: React.FC<VietnamMapLibreProps> = ({
               },
             },
             {
+              id: 'world-climate-fill',
+              type: 'fill',
+              source: 'world-climate',
+              layout: { visibility: 'none' },
+              paint: {
+                'fill-color': ['get', 'color'],
+                'fill-opacity': 0.16,
+              },
+            },
+            {
               id: 'world-rivers-line',
               type: 'line',
               source: 'world-rivers',
@@ -867,6 +997,31 @@ export const VietnamMapLibre: React.FC<VietnamMapLibreProps> = ({
               paint: {
                 'line-color': '#0284C7',
                 'line-width': 2.2,
+                'line-opacity': 0.85,
+              },
+            },
+            {
+              id: 'world-currents-warm',
+              type: 'line',
+              source: 'world-currents',
+              filter: ['==', ['get', 'kind'], 'warm'],
+              layout: { visibility: 'none' },
+              paint: {
+                'line-color': '#DC2626',
+                'line-width': 2.6,
+                'line-opacity': 0.85,
+              },
+            },
+            {
+              id: 'world-currents-cold',
+              type: 'line',
+              source: 'world-currents',
+              filter: ['==', ['get', 'kind'], 'cold'],
+              layout: { visibility: 'none' },
+              paint: {
+                'line-color': '#2563EB',
+                'line-width': 2.6,
+                'line-dasharray': [5, 3],
                 'line-opacity': 0.85,
               },
             },
@@ -1037,6 +1192,38 @@ export const VietnamMapLibre: React.FC<VietnamMapLibreProps> = ({
                 'circle-stroke-width': 2,
               },
             },
+            {
+              id: 'extra-studio-poly-fill',
+              type: 'fill',
+              source: 'extra-studio-geo',
+              filter: ['==', ['geometry-type'], 'Polygon'],
+              paint: {
+                'fill-color': ['coalesce', ['get', 'color'], '#087F73'],
+                'fill-opacity': 0.25,
+              },
+            },
+            {
+              id: 'extra-studio-line',
+              type: 'line',
+              source: 'extra-studio-geo',
+              filter: ['in', ['geometry-type'], ['literal', ['LineString', 'MultiLineString', 'Polygon', 'MultiPolygon']]],
+              paint: {
+                'line-color': ['coalesce', ['get', 'color'], '#0B3954'],
+                'line-width': 2.8,
+              },
+            },
+            {
+              id: 'extra-studio-point',
+              type: 'circle',
+              source: 'extra-studio-geo',
+              filter: ['==', ['geometry-type'], 'Point'],
+              paint: {
+                'circle-radius': 6,
+                'circle-color': ['coalesce', ['get', 'color'], '#DC2626'],
+                'circle-stroke-color': '#FFFFFF',
+                'circle-stroke-width': 2,
+              },
+            },
           ],
         },
       });
@@ -1101,6 +1288,16 @@ export const VietnamMapLibre: React.FC<VietnamMapLibreProps> = ({
     map.on('style.load', markReady);
     map.on('load', markReady);
     map.on('move', syncViewport);
+    map.on('moveend', () => {
+      if (suppressSyncRef.current) return;
+      const c = map.getCenter();
+      onCameraChangeRef.current?.({
+        center: [c.lng, c.lat],
+        zoom: map.getZoom(),
+        pitch: map.getPitch(),
+        bearing: map.getBearing(),
+      });
+    });
     map.on('zoom', syncViewport);
     map.on('pitch', syncViewport);
     map.on('rotate', syncViewport);
@@ -1110,9 +1307,11 @@ export const VietnamMapLibre: React.FC<VietnamMapLibreProps> = ({
     });
 
     map.on('click', (e: maplibregl.MapMouseEvent) => {
+      const pt = { lat: e.lngLat.lat, lon: e.lngLat.lng };
       if (measureModeRef.current !== 'none' && onMapClickMeasureRef.current) {
-        onMapClickMeasureRef.current({ lat: e.lngLat.lat, lon: e.lngLat.lng });
+        onMapClickMeasureRef.current(pt);
       }
+      onMapClickCoordRef.current?.(pt);
     });
 
     let rafId = 0;
@@ -1164,8 +1363,9 @@ export const VietnamMapLibre: React.FC<VietnamMapLibreProps> = ({
       return;
     }
 
-    const should3D =
-      mode === 'terrain-3d' || (mode === 'lesson' && activeLessonPreset.enable3D);
+    const should3D = forcedViewMode
+      ? forcedViewMode === '3d'
+      : mode === 'terrain-3d' || (mode === 'lesson' && activeLessonPreset.enable3D);
     setIs3D(should3D);
 
     if (mode === 'historical') {
@@ -1221,9 +1421,13 @@ export const VietnamMapLibre: React.FC<VietnamMapLibreProps> = ({
     const map = mapRef.current;
     if (!map || !mapReady) return;
 
-    const opacityFactor = Math.max(0.15, Math.min(1, layerOpacity / 100));
+    const defaultOpacity = Math.max(0.15, Math.min(1, layerOpacity / 100));
+    const getOp = (layerKey: string) => {
+      const val = layerOpacities?.[layerKey];
+      return val !== undefined ? Math.max(0.15, Math.min(1, val / 100)) : defaultOpacity;
+    };
 
-    // Toggle real 3D DEM Terrain
+    // Toggle real 3D Terrain
     try {
       if (is3D) {
         map.setTerrain({ source: 'terrarium-dem', exaggeration });
@@ -1247,7 +1451,7 @@ export const VietnamMapLibre: React.FC<VietnamMapLibreProps> = ({
     const showRelief =
       isVietnam &&
       !isHistMode &&
-      (mode === 'physical' || mode === 'terrain-3d' || enabledLayers.has('dia-hinh'));
+      (mode === 'terrain-3d' || enabledLayers.has('dia-hinh'));
 
     // Highlighted Country Polygon Source (Grade 11 / Country Atlas)
     const hlSrc = map.getSource('highlighted-country') as maplibregl.GeoJSONSource | undefined;
@@ -1256,7 +1460,7 @@ export const VietnamMapLibre: React.FC<VietnamMapLibreProps> = ({
         hlSrc.setData(getHighlightedCountriesGeoJSON(activeCountry.isoCodes));
         if (map.getLayer('highlighted-country-fill')) {
           map.setPaintProperty('highlighted-country-fill', 'fill-color', activeCountry.color);
-          map.setPaintProperty('highlighted-country-fill', 'fill-opacity', 0.36 * opacityFactor);
+          map.setPaintProperty('highlighted-country-fill', 'fill-opacity', 0.36 * getOp('w-quoc-gia'));
         }
         if (map.getLayer('highlighted-country-border')) {
           map.setPaintProperty('highlighted-country-border', 'line-color', activeCountry.color);
@@ -1266,7 +1470,7 @@ export const VietnamMapLibre: React.FC<VietnamMapLibreProps> = ({
       }
     }
 
-    // Thematic GIS Point Layer filtering (covers all remaining layers of the 18 GIS layers)
+    // Thematic GIS Point Layer filtering (Vietnam only)
     const activeThematicSet = new Set(THEMATIC_POINT_LAYERS.filter((l) => enabledLayers.has(l)));
     const thematicSrc = map.getSource('vn-thematic-points') as maplibregl.GeoJSONSource | undefined;
     if (thematicSrc) {
@@ -1282,29 +1486,34 @@ export const VietnamMapLibre: React.FC<VietnamMapLibreProps> = ({
       }
     }
 
+    setVis('international-borders', isVietnam || enabledLayers.has('w-quoc-gia'));
     setVis('opentopo-layer', useTopoTiles && !isHistMode);
     setVis('hypsometric-fill', showRelief);
     setVis('vn-soils-fill', isVietnam && !isHistMode && enabledLayers.has('dat'));
-    setVis('dem-hillshade', showRelief || is3D);
-    setVis('world-rivers-line', isWorldOrCountry && (enabledLayers.has('song-ngoi') || effectiveScope === 'world'));
-    setVis('world-trade-line', isWorldOrCountry && (enabledLayers.has('giao-thong') || effectiveScope === 'world'));
-    setVis('vn-rivers-line', isVietnam && !isHistMode && (mode === 'physical' || mode === 'terrain-3d' || enabledLayers.has('song-ngoi')));
+    setVis('dem-hillshade', showRelief || (isWorldOrCountry && enabledLayers.has('w-dia-hinh')) || is3D);
+
+    // Strictly isolated World Atlas layers
+    setVis('world-climate-fill', isWorldOrCountry && enabledLayers.has('w-doi-thien-nhien'));
+    setVis('world-rivers-line', isWorldOrCountry && enabledLayers.has('w-song-ho'));
+    setVis('world-currents-warm', isWorldOrCountry && enabledLayers.has('w-dong-bien'));
+    setVis('world-currents-cold', isWorldOrCountry && enabledLayers.has('w-dong-bien'));
+    setVis('world-trade-line', isWorldOrCountry && enabledLayers.has('w-hang-hai'));
+
+    // Strictly isolated Vietnam layers
+    setVis('vn-rivers-line', isVietnam && !isHistMode && enabledLayers.has('song-ngoi'));
     setVis('vn-transport-highway', isVietnam && !isHistMode && enabledLayers.has('giao-thong'));
     setVis('vn-transport-maritime', isVietnam && !isHistMode && (enabledLayers.has('giao-thong') || enabledLayers.has('bien-dao')));
     setVis('vn-monsoon-winter', isVietnam && !isHistMode && enabledLayers.has('khi-hau'));
     setVis('vn-monsoon-summer', isVietnam && !isHistMode && enabledLayers.has('khi-hau'));
     setVis('vn-thematic-circles', isVietnam && !isHistMode && activeThematicSet.size > 0);
-    setVis('sovereign-zone-fill', (isVietnam || activeCountry?.id === 'asean') && (enabledLayers.has('bien-dao') || mode === 'administrative' || mode === 'heritage'));
-    setVis('sovereign-zone-outline', (isVietnam || activeCountry?.id === 'asean') && (enabledLayers.has('bien-dao') || mode === 'administrative' || mode === 'heritage'));
-    setVis('sovereign-islands-dots', (isVietnam || activeCountry?.id === 'asean') && (enabledLayers.has('bien-dao') || mode !== 'historical-events'));
+    setVis('sovereign-zone-fill', (isVietnam && (enabledLayers.has('bien-dao') || enabledLayers.has('vi-tri') || mode === 'heritage')) || activeCountry?.id === 'asean');
+    setVis('sovereign-zone-outline', (isVietnam && (enabledLayers.has('bien-dao') || enabledLayers.has('vi-tri') || mode === 'heritage')) || activeCountry?.id === 'asean');
+    setVis('sovereign-islands-dots', (isVietnam && (enabledLayers.has('bien-dao') || enabledLayers.has('vi-tri') || mode === 'heritage')) || activeCountry?.id === 'asean');
 
-    // Mode-appropriate Vietnam & neighbor land styling
+    // Mode-appropriate land styling + per-layer opacity (never dims text labels or UI)
     if (map.getLayer('neighbors-fill')) {
-      map.setPaintProperty(
-        'neighbors-fill',
-        'fill-color',
-        isWorldOrCountry ? '#E9EFE6' : '#EDF2F7'
-      );
+      map.setPaintProperty('neighbors-fill', 'fill-color', isWorldOrCountry ? '#E9EFE6' : '#EDF2F7');
+      map.setPaintProperty('neighbors-fill', 'fill-opacity', isWorldOrCountry ? Math.max(0.55, getOp('w-quoc-gia')) : 0.96);
     }
 
     if (map.getLayer('vietnam-base-fill')) {
@@ -1320,14 +1529,41 @@ export const VietnamMapLibre: React.FC<VietnamMapLibreProps> = ({
                 ? '#FDE4E7'
                 : '#E6F1E0';
       map.setPaintProperty('vietnam-base-fill', 'fill-color', baseFill);
-      map.setPaintProperty('vietnam-base-fill', 'fill-opacity', Math.max(0.6, opacityFactor));
+      map.setPaintProperty('vietnam-base-fill', 'fill-opacity', isVietnam ? Math.max(0.6, getOp('vi-tri')) : 0.95);
     }
 
     if (map.getLayer('hypsometric-fill')) {
-      map.setPaintProperty('hypsometric-fill', 'fill-opacity', 0.48 * opacityFactor);
+      map.setPaintProperty('hypsometric-fill', 'fill-opacity', 0.52 * getOp('dia-hinh'));
     }
     if (map.getLayer('vn-soils-fill')) {
-      map.setPaintProperty('vn-soils-fill', 'fill-opacity', 0.48 * opacityFactor);
+      map.setPaintProperty('vn-soils-fill', 'fill-opacity', 0.52 * getOp('dat'));
+    }
+    if (map.getLayer('vn-rivers-line')) {
+      map.setPaintProperty('vn-rivers-line', 'line-opacity', 0.92 * getOp('song-ngoi'));
+    }
+    if (map.getLayer('vn-transport-highway')) {
+      map.setPaintProperty('vn-transport-highway', 'line-opacity', 0.92 * getOp('giao-thong'));
+    }
+    if (map.getLayer('vn-monsoon-winter')) {
+      map.setPaintProperty('vn-monsoon-winter', 'line-opacity', 0.92 * getOp('khi-hau'));
+    }
+    if (map.getLayer('vn-monsoon-summer')) {
+      map.setPaintProperty('vn-monsoon-summer', 'line-opacity', 0.92 * getOp('khi-hau'));
+    }
+    if (map.getLayer('world-climate-fill')) {
+      map.setPaintProperty('world-climate-fill', 'fill-opacity', 0.24 * getOp('w-doi-thien-nhien'));
+    }
+    if (map.getLayer('world-rivers-line')) {
+      map.setPaintProperty('world-rivers-line', 'line-opacity', 0.92 * getOp('w-song-ho'));
+    }
+    if (map.getLayer('world-currents-warm')) {
+      map.setPaintProperty('world-currents-warm', 'line-opacity', 0.9 * getOp('w-dong-bien'));
+    }
+    if (map.getLayer('world-currents-cold')) {
+      map.setPaintProperty('world-currents-cold', 'line-opacity', 0.9 * getOp('w-dong-bien'));
+    }
+    if (map.getLayer('world-trade-line')) {
+      map.setPaintProperty('world-trade-line', 'line-opacity', 0.9 * getOp('w-hang-hai'));
     }
 
     // Update historical / event GeoJSON sources dynamically
@@ -1382,6 +1618,7 @@ export const VietnamMapLibre: React.FC<VietnamMapLibreProps> = ({
     useTopoTiles,
     enabledLayers,
     layerOpacity,
+    layerOpacities,
     activeEra,
     activeEvent,
   ]);
@@ -1420,12 +1657,69 @@ export const VietnamMapLibre: React.FC<VietnamMapLibreProps> = ({
     src.setData({ type: 'FeatureCollection', features });
   }, [measurePoints, measureMode, mapReady]);
 
+  // Sync forcedViewMode (2D vs 3D in synchronized split mode)
+  useEffect(() => {
+    if (!forcedViewMode) return;
+    const next3D = forcedViewMode === '3d';
+    setIs3D(next3D);
+    const map = mapRef.current;
+    if (map && mapReady) {
+      map.easeTo({ pitch: next3D ? 55 : 0, bearing: next3D ? -14 : 0, duration: 500 });
+    }
+  }, [forcedViewMode, mapReady]);
+
+  // Sync hideBuiltInLabels prop
+  useEffect(() => {
+    setShowLabels(!hideBuiltInLabels);
+  }, [hideBuiltInLabels]);
+
+  // Sync extra studio GeoJSON (custom drawings, transects, imported GeoJSON/KML/GPX)
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !mapReady) return;
+    const src = map.getSource('extra-studio-geo') as maplibregl.GeoJSONSource | undefined;
+    if (!src) return;
+    src.setData(extraGeoJson ?? EMPTY_FC);
+  }, [extraGeoJson, mapReady]);
+
+  // Apply external synchronized camera updates (2D <-> 3D split sync)
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !mapReady || !syncCamera || syncCamera.sourceId === cameraInstanceId) return;
+    suppressSyncRef.current = true;
+    map.jumpTo({
+      center: syncCamera.center,
+      zoom: syncCamera.zoom,
+    });
+    const tid = window.setTimeout(() => {
+      suppressSyncRef.current = false;
+    }, 60);
+    return () => window.clearTimeout(tid);
+  }, [syncCamera, cameraInstanceId, mapReady]);
+
+  // Project extra custom markers (Blank maps, Games, Teacher Authoring pins)
+  const projectedExtraMarkers = useMemo(() => {
+    const map = mapRef.current;
+    if (!map || !mapReady || extraMarkers.length === 0) return [];
+    return extraMarkers
+      .map((em) => {
+        const pt = map.project([em.lon, em.lat]);
+        const inView =
+          pt.x >= -30 &&
+          pt.x <= viewportSize.width + 30 &&
+          pt.y >= -30 &&
+          pt.y <= viewportSize.height + 30;
+        return { ...em, sx: pt.x, sy: pt.y, inView };
+      })
+      .filter((em) => em.inView);
+  }, [extraMarkers, mapReady, projectionTick, viewportSize]);
+
   // =========================================================================
   // COMPUTE ZERO-OVERLAP PROJECTED LABELS WITH PROGRESSIVE ZOOM DENSITY
   // =========================================================================
   const projectedMarkers = useMemo(() => {
     const map = mapRef.current;
-    if (!map || !mapReady) return { markers: [], labels: [] };
+    if (!map || !mapReady || hideBuiltInMarkers) return { markers: [], labels: [] };
 
     const zoom = map.getZoom();
     const visiblePts = activePoints.filter(
@@ -1469,7 +1763,7 @@ export const VietnamMapLibre: React.FC<VietnamMapLibreProps> = ({
       .map((r) => ({ ...r, data: byId.get(r.id)! }));
 
     return { markers, labels };
-  }, [activePoints, mapReady, projectionTick, viewportSize, selectedFeature, showLabels, compact]);
+  }, [activePoints, mapReady, projectionTick, viewportSize, selectedFeature, showLabels, compact, hideBuiltInMarkers]);
 
   // Toggle 2D / 3D smoothly
   const handleToggle3D = () => {
@@ -1577,144 +1871,148 @@ export const VietnamMapLibre: React.FC<VietnamMapLibreProps> = ({
       )}
 
       {/* ==================== TOP-LEFT INTERACTIVE TOOLBAR ==================== */}
-      <div className="pointer-events-none absolute top-3 left-3 z-20 flex max-w-[calc(100%-64px)] flex-wrap items-center gap-1.5">
-        {/* 2D / 3D Switch */}
-        <div className="pointer-events-auto inline-flex rounded-xl border border-[#DCE5F0] bg-white/95 p-1 shadow-sm backdrop-blur-sm">
-          <button
-            type="button"
-            onClick={() => {
-              if (is3D) handleToggle3D();
-            }}
-            className={`inline-flex min-h-[36px] items-center gap-1 rounded-lg px-3 py-1 text-[15px] font-semibold ${
-              !is3D ? 'bg-[#0B3954] text-white' : 'text-[#172B4D] hover:bg-slate-100'
-            }`}
-          >
-            <MapIcon className="h-4 w-4" />
-            2D
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              if (!is3D) handleToggle3D();
-            }}
-            className={`inline-flex min-h-[36px] items-center gap-1 rounded-lg px-3 py-1 text-[15px] font-semibold ${
-              is3D ? 'bg-[#087F73] text-white' : 'text-[#172B4D] hover:bg-slate-100'
-            }`}
-          >
-            <Box className="h-4 w-4" />
-            3D DEM
-          </button>
-        </div>
-
-        {/* 3D Tilt / Rotate / Exaggeration controls */}
-        {is3D && (
-          <div className="pointer-events-auto flex flex-wrap items-center gap-1.5 rounded-xl border border-[#DCE5F0] bg-white/95 px-2.5 py-1 shadow-sm backdrop-blur-sm">
-            <button
-              type="button"
-              onClick={() => handleRotateStep(-25)}
-              title="Xoay trái 25°"
-              className="inline-flex h-[34px] w-[34px] items-center justify-center rounded-lg text-[#172B4D] hover:bg-slate-100"
-            >
-              <RotateCcw className="h-4 w-4" />
-            </button>
-            <button
-              type="button"
-              onClick={() => handleRotateStep(25)}
-              title="Xoay phải 25°"
-              className="inline-flex h-[34px] w-[34px] items-center justify-center rounded-lg text-[#172B4D] hover:bg-slate-100"
-            >
-              <RotateCw className="h-4 w-4" />
-            </button>
-            <button
-              type="button"
-              onClick={() => handlePitchStep(14)}
-              className="rounded-lg bg-[#F5F8FC] px-2.5 py-1 text-[15px] font-semibold text-[#0B3954] hover:bg-[#EAF3FA]"
-            >
-              Nghiêng+
-            </button>
-            <label className="ml-1 flex items-center gap-1.5 text-[15px] font-medium text-[#172B4D]">
-              <span>Cao {exaggeration.toFixed(1)}×</span>
-              <input
-                type="range"
-                min={1}
-                max={3.5}
-                step={0.1}
-                value={exaggeration}
-                onChange={(e) => setExaggeration(Number(e.target.value))}
-                className="w-16 accent-[#087F73]"
-              />
-            </label>
-          </div>
-        )}
-
-        {/* Topo Raster (Online Optional), Labels, Legend, Reset, Fullscreen */}
-        <div className="pointer-events-auto flex flex-wrap items-center gap-1.5">
-          {!compact && mode !== 'historical' && mode !== 'historical-events' && (
-            <button
-              type="button"
-              onClick={() => setUseTopoTiles((v) => !v)}
-              className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border px-3 py-1 text-[15px] font-semibold shadow-sm backdrop-blur-sm ${
-                useTopoTiles
-                  ? 'border-[#087F73] bg-[#087F73] text-white'
-                  : 'border-[#DCE5F0] bg-white/95 text-[#172B4D] hover:bg-white'
-              }`}
-              title="Bật/tắt nền địa hình OpenTopoMap trực tuyến (tự giữ bản đồ vector cục bộ khi offline)"
-            >
-              <Mountain className="h-4 w-4" />
-              Nền địa hình
-            </button>
+      {!hideTopToolbar && (
+        <div className="pointer-events-none absolute top-3 left-3 z-20 flex max-w-[calc(100%-64px)] flex-wrap items-center gap-1.5">
+          {/* 2D / 3D Switch */}
+          {!hideModeSwitch && (
+            <div className="pointer-events-auto inline-flex rounded-xl border border-[#DCE5F0] bg-white/95 p-1 shadow-sm backdrop-blur-sm">
+              <button
+                type="button"
+                onClick={() => {
+                  if (is3D) handleToggle3D();
+                }}
+                className={`inline-flex min-h-[36px] items-center gap-1 rounded-lg px-3 py-1 text-[15px] font-semibold ${
+                  !is3D ? 'bg-[#0B3954] text-white' : 'text-[#172B4D] hover:bg-slate-100'
+                }`}
+              >
+                <MapIcon className="h-4 w-4" />
+                2D
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  if (!is3D) handleToggle3D();
+                }}
+                className={`inline-flex min-h-[36px] items-center gap-1 rounded-lg px-3 py-1 text-[15px] font-semibold ${
+                  is3D ? 'bg-[#087F73] text-white' : 'text-[#172B4D] hover:bg-slate-100'
+                }`}
+              >
+                <Box className="h-4 w-4" />
+                Địa hình 3D
+              </button>
+            </div>
           )}
 
-          <button
-            type="button"
-            onClick={() => setShowLabels((v) => !v)}
-            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-[#DCE5F0] bg-white/95 px-3 py-1 text-[15px] font-semibold text-[#172B4D] shadow-sm backdrop-blur-sm hover:bg-white"
-          >
-            {showLabels ? <Eye className="h-4 w-4 text-[#0B3954]" /> : <EyeOff className="h-4 w-4 text-slate-400" />}
-            Nhãn
-          </button>
+          {/* 3D Tilt / Rotate / Elevation Exaggeration controls */}
+          {is3D && (
+            <div className="pointer-events-auto flex flex-wrap items-center gap-1.5 rounded-xl border border-[#DCE5F0] bg-white/95 px-2.5 py-1 shadow-sm backdrop-blur-sm">
+              <button
+                type="button"
+                onClick={() => handleRotateStep(-25)}
+                title="Xoay trái 25°"
+                className="inline-flex h-[34px] w-[34px] items-center justify-center rounded-lg text-[#172B4D] hover:bg-slate-100"
+              >
+                <RotateCcw className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => handleRotateStep(25)}
+                title="Xoay phải 25°"
+                className="inline-flex h-[34px] w-[34px] items-center justify-center rounded-lg text-[#172B4D] hover:bg-slate-100"
+              >
+                <RotateCw className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => handlePitchStep(14)}
+                className="rounded-lg bg-[#F5F8FC] px-2.5 py-1 text-[15px] font-semibold text-[#0B3954] hover:bg-[#EAF3FA]"
+              >
+                Nghiêng+
+              </button>
+              <label className="ml-1 flex items-center gap-1.5 text-[15px] font-medium text-[#172B4D]">
+                <span>Phóng đại {exaggeration.toFixed(1)}×</span>
+                <input
+                  type="range"
+                  min={1}
+                  max={3.5}
+                  step={0.1}
+                  value={exaggeration}
+                  onChange={(e) => setExaggeration(Number(e.target.value))}
+                  className="w-16 accent-[#087F73]"
+                />
+              </label>
+            </div>
+          )}
 
-          <button
-            type="button"
-            onClick={() => setShowLegend((v) => !v)}
-            className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border px-3 py-1 text-[15px] font-semibold shadow-sm backdrop-blur-sm ${
-              showLegend
-                ? 'border-[#0B3954] bg-[#0B3954] text-white'
-                : 'border-[#DCE5F0] bg-white/95 text-[#172B4D] hover:bg-white'
-            }`}
-          >
-            <Layers className="h-4 w-4" />
-            Chú giải
-          </button>
+          {/* Labels, Legend, Reset, Fullscreen */}
+          <div className="pointer-events-auto flex flex-wrap items-center gap-1.5">
+            {!compact && mode !== 'historical' && mode !== 'historical-events' && is3D && (
+              <button
+                type="button"
+                onClick={() => setUseTopoTiles((v) => !v)}
+                className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border px-3 py-1 text-[15px] font-semibold shadow-sm backdrop-blur-sm ${
+                  useTopoTiles
+                    ? 'border-[#087F73] bg-[#087F73] text-white'
+                    : 'border-[#DCE5F0] bg-white/95 text-[#172B4D] hover:bg-white'
+                }`}
+                title="Bật/tắt lớp nền địa hình trực tuyến"
+              >
+                <Mountain className="h-4 w-4" />
+                Nền địa hình
+              </button>
+            )}
 
-          <button
-            type="button"
-            onClick={resetView}
-            title="Khôi phục góc nhìn ban đầu"
-            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-[#DCE5F0] bg-white/95 px-3 py-1 text-[15px] font-semibold text-[#172B4D] shadow-sm backdrop-blur-sm hover:bg-white"
-          >
-            <Compass className="h-4 w-4 text-[#0284C7]" />
-            Đặt lại
-          </button>
+            <button
+              type="button"
+              onClick={() => setShowLabels((v) => !v)}
+              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-[#DCE5F0] bg-white/95 px-3 py-1 text-[15px] font-semibold text-[#172B4D] shadow-sm backdrop-blur-sm hover:bg-white"
+            >
+              {showLabels ? <Eye className="h-4 w-4 text-[#0B3954]" /> : <EyeOff className="h-4 w-4 text-slate-500" />}
+              Nhãn
+            </button>
 
-          <button
-            type="button"
-            onClick={handleFullscreen}
-            title={isFullscreen ? 'Thu nhỏ màn hình' : 'Toàn màn hình'}
-            className="inline-flex min-h-[38px] items-center justify-center rounded-xl border border-[#DCE5F0] bg-white/95 px-2.5 py-1 text-[#172B4D] shadow-sm backdrop-blur-sm hover:bg-white"
-          >
-            {isFullscreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
-          </button>
-        </div>
+            <button
+              type="button"
+              onClick={() => setShowLegend((v) => !v)}
+              className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border px-3 py-1 text-[15px] font-semibold shadow-sm backdrop-blur-sm ${
+                showLegend
+                  ? 'border-[#0B3954] bg-[#0B3954] text-white'
+                  : 'border-[#DCE5F0] bg-white/95 text-[#172B4D] hover:bg-white'
+              }`}
+            >
+              <Layers className="h-4 w-4" />
+              Chú giải
+            </button>
 
-        {/* Honest DEM offline fallback indicator (only shown if remote DEM/raster fails) */}
-        {demStatus === 'offline-fallback' && (
-          <div className="pointer-events-auto inline-flex items-center gap-1.5 rounded-xl border border-amber-300 bg-amber-50/95 px-3 py-1 text-[15px] font-medium text-amber-950 shadow-sm">
-            <WifiOff className="h-4 w-4 text-amber-700" />
-            <span>Đang dùng nền vector địa lí cục bộ (DEM trực tuyến ngoại tuyến)</span>
+            <button
+              type="button"
+              onClick={resetView}
+              title="Khôi phục góc nhìn ban đầu"
+              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-[#DCE5F0] bg-white/95 px-3 py-1 text-[15px] font-semibold text-[#172B4D] shadow-sm backdrop-blur-sm hover:bg-white"
+            >
+              <Compass className="h-4 w-4 text-[#0284C7]" />
+              Đặt lại
+            </button>
+
+            <button
+              type="button"
+              onClick={handleFullscreen}
+              title={isFullscreen ? 'Thu nhỏ màn hình' : 'Toàn màn hình'}
+              className="inline-flex min-h-[38px] items-center justify-center rounded-xl border border-[#DCE5F0] bg-white/95 px-2.5 py-1 text-[#172B4D] shadow-sm backdrop-blur-sm hover:bg-white"
+            >
+              {isFullscreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
+            </button>
           </div>
-        )}
-      </div>
+
+          {/* Honest terrain fallback notice when remote elevation tiles are unavailable */}
+          {demStatus === 'offline-fallback' && is3D && (
+            <div className="pointer-events-auto inline-flex items-center gap-1.5 rounded-xl border border-amber-300 bg-amber-50/95 px-3 py-1 text-[15px] font-medium text-amber-950 shadow-sm">
+              <WifiOff className="h-4 w-4 text-amber-700" />
+              <span>Không tải được dữ liệu độ cao 3D trực tuyến – đang hiển thị nền bản đồ 2D cục bộ.</span>
+            </div>
+          )}
+        </div>
+      )}
 
       {/* ==================== ZERO-OVERLAP INTERACTIVE MARKERS & LABELS ==================== */}
       <div className="pointer-events-none absolute inset-0 z-10 overflow-hidden">
@@ -1797,8 +2095,9 @@ export const VietnamMapLibre: React.FC<VietnamMapLibreProps> = ({
               style={{
                 left: `${lbl.x}px`,
                 top: `${lbl.y}px`,
+                fontSize: `${Math.round(15 * fontScale)}px`,
               }}
-              className={`pointer-events-auto absolute whitespace-nowrap rounded-lg border px-2 py-0.5 text-[15px] leading-tight shadow-sm transition-colors ${
+              className={`pointer-events-auto absolute whitespace-nowrap rounded-lg border px-2 py-0.5 leading-tight shadow-sm transition-colors ${
                 isSel
                   ? 'z-20 border-[#0B3954] bg-[#0B3954] font-bold text-white'
                   : isSovereign
@@ -1812,162 +2111,259 @@ export const VietnamMapLibre: React.FC<VietnamMapLibreProps> = ({
             </button>
           );
         })}
-      </div>
 
-      {/* ==================== DYNAMIC LEGEND PANEL (CHÚ GIẢI) ==================== */}
-      {showLegend && (
-        <div className="absolute bottom-11 left-3 z-20 w-[310px] max-w-[calc(100%-24px)] rounded-xl border border-[#DCE5F0] bg-white/95 p-3 shadow-md backdrop-blur-sm">
-          <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-1.5">
-            <span className="text-[15px] font-bold text-[#0B3954]">Chú giải · {legendTitle}</span>
+        {/* Custom Extra Markers (Blank Maps, 20 Map Games, Authoring Studio Pins) */}
+        {projectedExtraMarkers.map((em) => (
+          <div
+            key={`extra-${em.id}`}
+            style={{ left: `${em.sx}px`, top: `${em.sy}px` }}
+            className="pointer-events-auto absolute z-20 -translate-x-1/2 -translate-y-1/2"
+          >
             <button
               type="button"
-              onClick={() => setShowLegend(false)}
-              className="rounded p-0.5 text-slate-500 hover:bg-slate-100"
-              aria-label="Đóng chú giải"
+              onClick={(e) => {
+                e.stopPropagation();
+                em.onClick?.();
+              }}
+              style={{ backgroundColor: em.color }}
+              className={`flex h-7 min-w-[28px] items-center justify-center rounded-full border-2 border-white px-1.5 text-[14px] font-bold text-white shadow-md transition-transform hover:scale-110 ${
+                em.isSelected ? 'ring-4 ring-amber-400/70' : ''
+              }`}
+              title={em.label ?? em.badge ?? ''}
             >
-              <X className="h-4 w-4" />
+              {em.badge ?? '●'}
             </button>
-          </div>
-
-          <div className="mt-2 space-y-1.5 text-[15px] text-[#172B4D]">
-            {effectiveScope === 'world' || effectiveScope === 'country' ? (
-              <>
-                {effectiveScope === 'country' && activeCountry && (
-                  <div className="flex items-center gap-2">
-                    <span
-                      className="h-3.5 w-5 shrink-0 rounded-sm border"
-                      style={{
-                        backgroundColor: `${activeCountry.color}55`,
-                        borderColor: activeCountry.color,
-                      }}
-                    />
-                    <span>Lãnh thổ {activeCountry.shortName}</span>
-                  </div>
-                )}
-                <div className="flex items-center gap-2">
-                  <span className="h-0.5 w-5 bg-[#0284C7]" />
-                  <span>Hệ thống sông lớn thế giới</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="h-0.5 w-5 border-t-2 border-dashed border-[#EA580C]" />
-                  <span>Tuyến hàng hải quốc tế trọng yếu</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="h-3.5 w-5 rounded-sm border border-[#64748B] bg-[#E9EFE6]" />
-                  <span>Nền vector Natural Earth 1:50m</span>
-                </div>
-              </>
-            ) : mode === 'historical' ? (
-              <>
-                {activeEra.zones.map((z) => (
-                  <div key={z.id} className="flex items-center gap-2">
-                    <span
-                      className="h-3.5 w-5 shrink-0 rounded-sm border"
-                      style={{ backgroundColor: `${z.fillColor}55`, borderColor: z.borderColor }}
-                    />
-                    <span className="leading-snug">{z.label}</span>
-                  </div>
-                ))}
-                {activeEra.dividingLine && (
-                  <div className="flex items-center gap-2">
-                    <span
-                      className="h-0.5 w-5 shrink-0 border-t-2 border-dashed"
-                      style={{ borderColor: activeEra.dividingLine.color }}
-                    />
-                    <span className="leading-snug">{activeEra.dividingLine.label}</span>
-                  </div>
-                )}
-                {activeEra.routes?.map((r) => (
-                  <div key={r.id} className="flex items-center gap-2">
-                    <span className="h-1 w-5 shrink-0 rounded" style={{ backgroundColor: r.color }} />
-                    <span className="leading-snug">{r.label}</span>
-                  </div>
-                ))}
-              </>
-            ) : mode === 'historical-events' ? (
-              <>
-                {activeEvent.routes.map((r) => (
-                  <div key={r.id} className="flex items-center gap-2">
-                    <span
-                      className={`h-1 w-5 shrink-0 ${r.dashed ? 'border-t-2 border-dashed bg-transparent' : 'rounded'}`}
-                      style={{
-                        backgroundColor: r.dashed ? 'transparent' : r.color,
-                        borderColor: r.color,
-                      }}
-                    />
-                    <span className="leading-snug">{r.label}</span>
-                  </div>
-                ))}
-              </>
-            ) : mode === 'heritage' ? (
-              <>
-                <div className="flex items-center gap-2">
-                  <span className="h-3.5 w-3.5 rounded-full bg-[#087F73]" />
-                  <span>Di sản Thiên nhiên UNESCO</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="h-3.5 w-3.5 rounded-full bg-[#B45309]" />
-                  <span>Di sản Văn hóa UNESCO</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="h-3.5 w-3.5 rounded-full bg-[#7C3AED]" />
-                  <span>Di sản Hỗn hợp UNESCO</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="h-3.5 w-3.5 rounded-full bg-[#DC2626]" />
-                  <span>Di tích Quốc gia Đặc biệt</span>
-                </div>
-              </>
-            ) : (
-              <>
-                {(mode === 'physical' || mode === 'terrain-3d' || enabledLayers.has('dia-hinh')) && (
-                  <div className="space-y-1">
-                    <div className="font-semibold text-[#50607A]">Thang màu độ cao địa hình:</div>
-                    <div className="grid grid-cols-2 gap-1 text-[15px]">
-                      <span className="flex items-center gap-1.5">
-                        <span className="h-3 w-4 rounded-sm bg-[#8CC972]" /> Đồng bằng
-                      </span>
-                      <span className="flex items-center gap-1.5">
-                        <span className="h-3 w-4 rounded-sm bg-[#DCEAC8]" /> Đồi thấp
-                      </span>
-                      <span className="flex items-center gap-1.5">
-                        <span className="h-3 w-4 rounded-sm bg-[#C88D4B]" /> 500–1500m
-                      </span>
-                      <span className="flex items-center gap-1.5">
-                        <span className="h-3 w-4 rounded-sm bg-[#8F4D24]" /> &gt;1500m
-                      </span>
-                    </div>
-                  </div>
-                )}
-                {enabledLayers.has('dat') && (
-                  <div className="flex items-center gap-2">
-                    <span className="h-3.5 w-5 rounded-sm bg-[#A13D2D]/70" />
-                    <span>Nhóm đất (Badan, Feralit, Phù sa)</span>
-                  </div>
-                )}
-                <div className="flex items-center gap-2">
-                  <span className="h-0.5 w-5 bg-[#0284C7]" />
-                  <span>Hệ thống sông ngòi chính</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="h-3.5 w-5 rounded-sm border border-dashed border-[#0369A1] bg-sky-500/15" />
-                  <span>Hoàng Sa & Trường Sa (Việt Nam)</span>
-                </div>
-                {enabledLayers.has('khi-hau') && (
-                  <div className="flex items-center gap-2">
-                    <span className="h-0.5 w-5 border-t-2 border-dashed border-[#1D4ED8]" />
-                    <span>Gió mùa Đông Bắc / Tây Nam</span>
-                  </div>
-                )}
-                {enabledLayers.has('giao-thong') && (
-                  <div className="flex items-center gap-2">
-                    <span className="h-0.5 w-5 bg-[#DC2626]" />
-                    <span>Trục giao thông Bắc – Nam</span>
-                  </div>
-                )}
-              </>
+            {em.showLabel && em.label && (
+              <div className="pointer-events-none absolute top-full left-1/2 mt-1 -translate-x-1/2 whitespace-nowrap rounded-md border border-slate-300 bg-white/95 px-2 py-0.5 text-[15px] font-semibold text-[#172B4D] shadow-sm">
+                {em.label}
+              </div>
             )}
           </div>
+        ))}
+      </div>
+
+      {/* ==================== DYNAMIC, DRAGGABLE & COLLAPSIBLE LEGEND PANEL ==================== */}
+      {showLegend && (
+        <div
+          style={{
+            transform: `translate(${legendOffset.x}px, ${legendOffset.y}px)`,
+          }}
+          className="absolute bottom-11 left-3 z-20 w-[300px] max-w-[calc(100%-24px)] rounded-xl border border-[#DCE5F0] bg-white/96 shadow-md backdrop-blur-sm"
+        >
+          <div
+            onPointerDown={(e) => {
+              if ((e.target as HTMLElement).closest('button')) return;
+              e.currentTarget.setPointerCapture(e.pointerId);
+              dragStateRef.current = {
+                startX: e.clientX,
+                startY: e.clientY,
+                origX: legendOffset.x,
+                origY: legendOffset.y,
+              };
+            }}
+            onPointerMove={(e) => {
+              if (!dragStateRef.current) return;
+              const dx = e.clientX - dragStateRef.current.startX;
+              const dy = e.clientY - dragStateRef.current.startY;
+              const maxX = Math.max(0, viewportSize.width - 330);
+              const minY = -Math.max(0, viewportSize.height - 200);
+              setLegendOffset({
+                x: Math.max(0, Math.min(maxX, dragStateRef.current.origX + dx)),
+                y: Math.max(minY, Math.min(20, dragStateRef.current.origY + dy)),
+              });
+            }}
+            onPointerUp={() => {
+              dragStateRef.current = null;
+            }}
+            title="Kéo để di chuyển bảng chú giải"
+            className="flex cursor-grab items-center justify-between gap-1.5 rounded-t-xl border-b border-slate-200 bg-slate-50/90 px-3 py-2 active:cursor-grabbing"
+          >
+            <div className="flex min-w-0 items-center gap-1.5">
+              <GripHorizontal className="h-4 w-4 shrink-0 text-slate-500" />
+              <span className="truncate text-[15px] font-bold text-[#0B3954]">
+                Chú giải · {legendTitle}
+              </span>
+            </div>
+            <div className="flex shrink-0 items-center gap-1">
+              {(legendOffset.x !== 0 || legendOffset.y !== 0) && (
+                <button
+                  type="button"
+                  onClick={() => setLegendOffset({ x: 0, y: 0 })}
+                  className="rounded px-1.5 py-0.5 text-[13px] font-semibold text-sky-800 hover:bg-sky-100"
+                  title="Đặt lại vị trí bảng chú giải"
+                >
+                  Đặt lại
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setLegendCollapsed((v) => !v)}
+                className="rounded p-1 text-slate-600 hover:bg-slate-200"
+                aria-label={legendCollapsed ? 'Mở rộng chú giải' : 'Thu gọn chú giải'}
+                title={legendCollapsed ? 'Mở rộng' : 'Thu gọn'}
+              >
+                {legendCollapsed ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowLegend(false)}
+                className="rounded p-1 text-slate-600 hover:bg-slate-200"
+                aria-label="Ẩn chú giải"
+                title="Ẩn chú giải"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
+
+          {!legendCollapsed && (
+            <div className="geo-scroll max-h-[240px] space-y-1.5 overflow-y-auto p-3 text-[15px] text-[#172B4D]">
+              {effectiveScope === 'world' || effectiveScope === 'country' ? (
+                <>
+                  {effectiveScope === 'country' && activeCountry && (
+                    <div className="flex items-center gap-2">
+                      <span
+                        className="h-3.5 w-5 shrink-0 rounded-sm border"
+                        style={{
+                          backgroundColor: `${activeCountry.color}55`,
+                          borderColor: activeCountry.color,
+                        }}
+                      />
+                      <span>Lãnh thổ {activeCountry.shortName}</span>
+                    </div>
+                  )}
+                  {WORLD_ATLAS_LAYERS.filter((l) => enabledLayers.has(l.id)).map((l) => (
+                    <div key={l.id} className="flex items-center gap-2">
+                      {l.id === 'w-song-ho' ? (
+                        <span className="h-0.5 w-5 shrink-0 bg-[#0284C7]" />
+                      ) : l.id === 'w-hang-hai' ? (
+                        <span className="h-0.5 w-5 shrink-0 border-t-2 border-dashed border-[#EA580C]" />
+                      ) : l.id === 'w-dong-bien' ? (
+                        <span className="inline-flex w-5 shrink-0 flex-col gap-0.5">
+                          <span className="h-0.5 w-full bg-[#DC2626]" />
+                          <span className="h-0.5 w-full border-t-2 border-dashed border-[#2563EB]" />
+                        </span>
+                      ) : (
+                        <span
+                          className="h-3.5 w-5 shrink-0 rounded-sm border border-slate-400/70"
+                          style={{ backgroundColor: `${l.color}33`, borderColor: l.color }}
+                        />
+                      )}
+                      <span className="leading-snug">{l.name}</span>
+                    </div>
+                  ))}
+                  {enabledLayers.size === 0 && (
+                    <p className="text-[15px] text-slate-600">Chưa bật lớp dữ liệu nào.</p>
+                  )}
+                </>
+              ) : mode === 'historical' ? (
+                <>
+                  {activeEra.zones.map((z) => (
+                    <div key={z.id} className="flex items-center gap-2">
+                      <span
+                        className="h-3.5 w-5 shrink-0 rounded-sm border"
+                        style={{ backgroundColor: `${z.fillColor}55`, borderColor: z.borderColor }}
+                      />
+                      <span className="leading-snug">{z.label}</span>
+                    </div>
+                  ))}
+                  {activeEra.dividingLine && (
+                    <div className="flex items-center gap-2">
+                      <span
+                        className="h-0.5 w-5 shrink-0 border-t-2 border-dashed"
+                        style={{ borderColor: activeEra.dividingLine.color }}
+                      />
+                      <span className="leading-snug">{activeEra.dividingLine.label}</span>
+                    </div>
+                  )}
+                  {activeEra.routes?.map((r) => (
+                    <div key={r.id} className="flex items-center gap-2">
+                      <span className="h-1 w-5 shrink-0 rounded" style={{ backgroundColor: r.color }} />
+                      <span className="leading-snug">{r.label}</span>
+                    </div>
+                  ))}
+                </>
+              ) : mode === 'historical-events' ? (
+                <>
+                  {activeEvent.routes.map((r) => (
+                    <div key={r.id} className="flex items-center gap-2">
+                      <span
+                        className={`h-1 w-5 shrink-0 ${r.dashed ? 'border-t-2 border-dashed bg-transparent' : 'rounded'}`}
+                        style={{
+                          backgroundColor: r.dashed ? 'transparent' : r.color,
+                          borderColor: r.color,
+                        }}
+                      />
+                      <span className="leading-snug">{r.label}</span>
+                    </div>
+                  ))}
+                </>
+              ) : mode === 'heritage' ? (
+                <>
+                  <div className="flex items-center gap-2">
+                    <span className="h-3.5 w-3.5 rounded-full bg-[#087F73]" />
+                    <span>Di sản Thiên nhiên UNESCO</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className="h-3.5 w-3.5 rounded-full bg-[#B45309]" />
+                    <span>Di sản Văn hóa UNESCO</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className="h-3.5 w-3.5 rounded-full bg-[#7C3AED]" />
+                    <span>Di sản Hỗn hợp UNESCO</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className="h-3.5 w-3.5 rounded-full bg-[#DC2626]" />
+                    <span>Di tích Quốc gia Đặc biệt</span>
+                  </div>
+                </>
+              ) : (
+                <>
+                  {(is3D || mode === 'terrain-3d' || enabledLayers.has('dia-hinh')) && (
+                    <div className="space-y-1 pb-1">
+                      <div className="font-semibold text-[#0B3954]">Thang màu phân tầng độ cao:</div>
+                      <div className="grid grid-cols-2 gap-1 text-[15px]">
+                        <span className="flex items-center gap-1.5">
+                          <span className="h-3 w-4 rounded-sm bg-[#8CC972]" /> Đồng bằng
+                        </span>
+                        <span className="flex items-center gap-1.5">
+                          <span className="h-3 w-4 rounded-sm bg-[#DCEAC8]" /> Đồi thấp
+                        </span>
+                        <span className="flex items-center gap-1.5">
+                          <span className="h-3 w-4 rounded-sm bg-[#C88D4B]" /> 500–1 500 m
+                        </span>
+                        <span className="flex items-center gap-1.5">
+                          <span className="h-3 w-4 rounded-sm bg-[#8F4D24]" /> &gt;1 500 m
+                        </span>
+                      </div>
+                    </div>
+                  )}
+                  {ATLAS_LAYERS.filter((l) => enabledLayers.has(l.id) && l.id !== 'dia-hinh').map((l) => (
+                    <div key={l.id} className="flex items-center gap-2">
+                      {l.id === 'song-ngoi' ? (
+                        <span className="h-0.5 w-5 shrink-0 bg-[#0284C7]" />
+                      ) : l.id === 'khi-hau' ? (
+                        <span className="h-0.5 w-5 shrink-0 border-t-2 border-dashed border-[#1D4ED8]" />
+                      ) : l.id === 'giao-thong' ? (
+                        <span className="h-0.5 w-5 shrink-0 bg-[#DC2626]" />
+                      ) : l.id === 'bien-dao' ? (
+                        <span className="h-3.5 w-5 shrink-0 rounded-sm border border-dashed border-[#0369A1] bg-sky-500/15" />
+                      ) : (
+                        <span
+                          className="h-3.5 w-5 shrink-0 rounded-sm border"
+                          style={{ backgroundColor: `${l.color}33`, borderColor: l.color }}
+                        />
+                      )}
+                      <span className="leading-snug">{l.name}</span>
+                    </div>
+                  ))}
+                  {enabledLayers.size === 0 && !is3D && (
+                    <p className="text-[15px] text-slate-600">Chưa bật lớp dữ liệu nào.</p>
+                  )}
+                </>
+              )}
+            </div>
+          )}
         </div>
       )}
 

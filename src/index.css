@@ -63,7 +63,6 @@
     font-family: var(--font-display);
     text-wrap: balance;
     overflow-wrap: anywhere;
-    color: var(--geo-ink);
   }
 
   p, li, td, th, label {

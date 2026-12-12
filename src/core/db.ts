@@ -11,9 +11,11 @@ import {
   QuestionItem,
   SubmissionRecord,
 } from './types';
+import type { MapAuthoringProject, MapLearningLogRecord } from '../mapstudio/types';
 import { INITIAL_ASSESSMENT_STANDARDS } from '../data/assessmentStandards';
 import { QUESTION_BANK_SEED } from '../data/questionBankSeed';
 import { generateSampleExamArchives2026 } from '../data/sampleExams2026';
+import { STARTER_MAP_PROJECTS } from '../mapstudio/mapLibraryData';
 
 export class GeoSmartDatabase extends Dexie {
   questions!: Table<QuestionItem, string>;
@@ -26,6 +28,8 @@ export class GeoSmartDatabase extends Dexie {
   submissions!: Table<SubmissionRecord, string>;
   lessonPlans!: Table<LessonPlanRecord, string>;
   offlinePackages!: Table<OfflinePackageRecord, string>;
+  mapProjects!: Table<MapAuthoringProject, string>;
+  mapLearningLogs!: Table<MapLearningLogRecord, number>;
 
   constructor() {
     super('GeoSmart2D3D_DB_v1');
@@ -40,6 +44,20 @@ export class GeoSmartDatabase extends Dexie {
       submissions: 'id, assignmentId, classroomId, studentId',
       lessonPlans: 'id, grade, updatedAt',
       offlinePackages: 'id, scope, status',
+    });
+    this.version(2).stores({
+      questions: 'id, grade, type, level, chapter, reviewStatus, originType',
+      examArchives: 'id, title, updatedAt, isSample',
+      standards: 'id, code, status',
+      lessonProgress: 'lessonId, grade, completed',
+      gameScores: '++id, gameId, difficulty, playedAt',
+      classrooms: 'id, grade, joinCode',
+      assignments: 'id, classroomId, grade',
+      submissions: 'id, assignmentId, classroomId, studentId',
+      lessonPlans: 'id, grade, updatedAt',
+      offlinePackages: 'id, scope, status',
+      mapProjects: 'id, title, grade, folder, favorite, reviewStatus, updatedAt',
+      mapLearningLogs: '++id, mapId, mode, activityType, completedAt',
     });
   }
 }
@@ -119,6 +137,11 @@ export function ensureDatabaseSeeded(): Promise<void> {
           { id: 'pkg-cloud-sync', scope: 'module', label: 'Đồng bộ lớp học đa thiết bị (Trực tuyến)', status: 'Cần kết nối mạng', sizeKB: 0 },
         ];
         await db.offlinePackages.bulkPut(pkgs);
+      }
+
+      const mapProjCount = await db.mapProjects.count();
+      if (mapProjCount === 0) {
+        await db.mapProjects.bulkPut(STARTER_MAP_PROJECTS);
       }
     } catch (err) {
       console.error('IndexedDB seed error:', err);

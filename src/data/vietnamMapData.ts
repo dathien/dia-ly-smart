@@ -51,9 +51,9 @@ export const MAP_MODES: MapModeDefinition[] = [
   },
   {
     id: 'terrain-3d',
-    label: 'Bản đồ địa hình 3D (DEM)',
+    label: 'Bản đồ địa hình 3D',
     shortLabel: 'Địa hình 3D',
-    description: 'Dữ liệu độ cao DEM thực tế (AWS Terrarium) tái hiện khối núi Hoàng Liên Sơn, Trường Sơn, Tây Nguyên cùng đổ bóng địa hình 3D.',
+    description: 'Dữ liệu độ cao địa hình thực tế tái hiện khối núi Hoàng Liên Sơn, Trường Sơn, Tây Nguyên cùng đổ bóng địa hình 3D.',
     defaultPitch: 56,
     defaultBearing: -18,
     enableTerrain3D: true,
@@ -109,36 +109,97 @@ export const MAP_MODES: MapModeDefinition[] = [
 export interface AtlasLayerMeta {
   id: string;
   name: string;
-  group: 'Tự nhiên' | 'Kinh tế – Xã hội' | 'Hành chính & Biển đảo';
+  group: 'Tự nhiên' | 'Kinh tế – Xã hội' | 'Hành chính & Biển đảo' | 'Hành chính';
   color: string;
   source: string;
   year: string;
   unit: string;
   license: string;
   scope: string;
+  resolution?: string;
+  isSchematic?: boolean;
   dataAvailability: 'local-verified' | 'hybrid-dem';
 }
 
 export const ATLAS_LAYERS: AtlasLayerMeta[] = [
-  { id: 'vi-tri', name: 'Vị trí địa lí & Biên giới', group: 'Hành chính & Biển đảo', color: '#0B3954', source: 'Natural Earth 1:50m + Đối chiếu chủ quyền Việt Nam', year: '2026', unit: 'Hệ tọa độ WGS84', license: 'Public Domain', scope: 'Lãnh thổ Việt Nam & Biển Đông', dataAvailability: 'local-verified' },
-  { id: 'hanh-chinh', name: 'Hành chính & 6 Vùng kinh tế', group: 'Hành chính & Biển đảo', color: '#1D4ED8', source: 'Khung phân vùng SGK Địa lí 12 (tách phụ lục 2026)', year: '2023–2026', unit: 'Vùng / Tỉnh, thành', license: 'Dữ liệu học tập mở', scope: 'Cả nước', dataAvailability: 'local-verified' },
-  { id: 'bien-dao', name: 'Biển đảo (Hoàng Sa, Trường Sa)', group: 'Hành chính & Biển đảo', color: '#0284C7', source: 'Chủ quyền lãnh thổ Việt Nam (Bộ Ngoại giao / Bộ TN&MT)', year: '2026', unit: 'Quần đảo, đảo', license: 'Chính thống học tập', scope: 'Biển Đông Việt Nam', dataAvailability: 'local-verified' },
-  { id: 'dia-hinh', name: 'Địa hình (Phân tầng độ cao + DEM)', group: 'Tự nhiên', color: '#9A5B25', source: 'AWS Open Data Terrarium DEM & Natural Earth', year: '2025', unit: 'm so với mực nước biển', license: 'Open Data / Public Domain', scope: 'Toàn lãnh thổ', dataAvailability: 'hybrid-dem' },
-  { id: 'khi-hau', name: 'Khí hậu & Hướng gió mùa', group: 'Tự nhiên', color: '#0891B2', source: 'QCVN 02:2022/BXD & Khí tượng thủy văn', year: '2022', unit: 'Hướng gió / Miền khí hậu', license: 'Công bố mở', scope: 'Cả nước', dataAvailability: 'local-verified' },
-  { id: 'nhiet-do', name: 'Nhiệt độ trung bình năm', group: 'Tự nhiên', color: '#DC2626', source: 'QCVN 02:2022/BXD', year: '2022', unit: '°C', license: 'Công bố mở', scope: '10 trạm khí tượng tiêu biểu', dataAvailability: 'local-verified' },
-  { id: 'luong-mua', name: 'Lượng mưa trung bình năm', group: 'Tự nhiên', color: '#2563EB', source: 'QCVN 02:2022/BXD', year: '2022', unit: 'mm/năm', license: 'Công bố mở', scope: '10 trạm khí tượng tiêu biểu', dataAvailability: 'local-verified' },
-  { id: 'song-ngoi', name: 'Hệ thống sông ngòi chính', group: 'Tự nhiên', color: '#0EA5E9', source: 'Cục Quản lí Tài nguyên nước (WGS84)', year: '2024', unit: 'Lưu vực sông', license: 'Dữ liệu học tập mở', scope: '13 tuyến sông chính', dataAvailability: 'local-verified' },
+  { id: 'vi-tri', name: 'Vị trí địa lí và phạm vi lãnh thổ', group: 'Hành chính & Biển đảo', color: '#0B3954', source: 'Natural Earth 1:50m + Đối chiếu chủ quyền Việt Nam', year: '2026', unit: 'Hệ tọa độ WGS84', license: 'Public Domain', scope: 'Lãnh thổ Việt Nam & Biển Đông', resolution: 'Tỉ lệ 1:50 000 000', dataAvailability: 'local-verified' },
+  { id: 'hanh-chinh', name: 'Địa giới hành chính & 6 vùng kinh tế', group: 'Hành chính & Biển đảo', color: '#1D4ED8', source: 'Khung phân vùng SGK Địa lí 12 (tách riêng phụ lục 2026)', year: '2023–2026', unit: 'Vùng / Tỉnh, thành', license: 'Dữ liệu học tập mở', scope: 'Cả nước Việt Nam', resolution: 'Cấp vùng & đô thị lớn', dataAvailability: 'local-verified' },
+  { id: 'bien-dao', name: 'Biển đảo Việt Nam (Hoàng Sa, Trường Sa)', group: 'Hành chính & Biển đảo', color: '#0284C7', source: 'Bộ Ngoại giao & Bộ Tài nguyên và Môi trường Việt Nam', year: '2026', unit: 'Quần đảo, đảo', license: 'Chính thống học tập', scope: 'Biển Đông Việt Nam', resolution: 'Tọa độ chuẩn WGS84', dataAvailability: 'local-verified' },
+  { id: 'dia-hinh', name: 'Địa hình và phân tầng độ cao', group: 'Tự nhiên', color: '#9A5B25', source: 'AWS Open Data Terrain Tiles & Natural Earth', year: '2025', unit: 'm so với mực nước biển', license: 'Open Data / Public Domain', scope: 'Toàn lãnh thổ Việt Nam', resolution: 'Độ cao số toàn cầu', dataAvailability: 'hybrid-dem' },
+  { id: 'khi-hau', name: 'Khí hậu và hướng gió mùa', group: 'Tự nhiên', color: '#0891B2', source: 'QCVN 02:2022/BXD & Khí tượng thủy văn', year: '2022', unit: 'Hướng gió / Miền khí hậu', license: 'Công bố mở', scope: 'Cả nước Việt Nam', isSchematic: true, dataAvailability: 'local-verified' },
+  { id: 'nhiet-do', name: 'Nhiệt độ trung bình năm', group: 'Tự nhiên', color: '#DC2626', source: 'QCVN 02:2022/BXD', year: '2022', unit: '°C', license: 'Công bố mở', scope: 'Trạm khí tượng tiêu biểu', dataAvailability: 'local-verified' },
+  { id: 'luong-mua', name: 'Lượng mưa trung bình năm', group: 'Tự nhiên', color: '#2563EB', source: 'QCVN 02:2022/BXD', year: '2022', unit: 'mm/năm', license: 'Công bố mở', scope: 'Trạm khí tượng tiêu biểu', dataAvailability: 'local-verified' },
+  { id: 'song-ngoi', name: 'Hệ thống sông ngòi', group: 'Tự nhiên', color: '#0EA5E9', source: 'Cục Quản lí Tài nguyên nước (WGS84)', year: '2024', unit: 'Lưu vực sông', license: 'Dữ liệu học tập mở', scope: '13 tuyến sông chính Việt Nam', dataAvailability: 'local-verified' },
   { id: 'dat', name: 'Các nhóm đất chính', group: 'Tự nhiên', color: '#B45309', source: 'Viện Thổ nhưỡng Nông hóa (SGK ĐL 12)', year: '2023', unit: 'Nhóm đất', license: 'Dữ liệu học tập', scope: 'Feralit, Phù sa, Badan', dataAvailability: 'local-verified' },
-  { id: 'sinh-vat', name: 'Thảm thực vật & Vườn quốc gia', group: 'Tự nhiên', color: '#15803D', source: 'Cục Kiểm lâm (tổng hợp học tập)', year: '2024', unit: 'Vườn quốc gia', license: 'Dữ liệu học tập', scope: '10 Vườn quốc gia tiêu biểu', dataAvailability: 'local-verified' },
+  { id: 'sinh-vat', name: 'Sinh vật và Vườn quốc gia', group: 'Tự nhiên', color: '#15803D', source: 'Cục Kiểm lâm (tổng hợp học tập)', year: '2024', unit: 'Vườn quốc gia', license: 'Dữ liệu học tập', scope: 'Các Vườn quốc gia tiêu biểu', dataAvailability: 'local-verified' },
   { id: 'khoang-san', name: 'Khoáng sản chủ yếu', group: 'Tự nhiên', color: '#475569', source: 'Cục Địa chất Việt Nam (SGK ĐL 12)', year: '2023', unit: 'Mỏ / Bể khoáng sản', license: 'Dữ liệu học tập', scope: 'Than, Dầu khí, Bô-xít, Sắt, Apatit', dataAvailability: 'local-verified' },
-  { id: 'dan-cu', name: 'Mật độ dân cư', group: 'Kinh tế – Xã hội', color: '#E11D48', source: 'Tổng cục Thống kê Việt Nam (GSO)', year: '2023', unit: 'người/km²', license: 'Công bố thống kê mở', scope: '6 vùng kinh tế – xã hội', dataAvailability: 'local-verified' },
-  { id: 'do-thi', name: 'Hệ thống đô thị lớn', group: 'Kinh tế – Xã hội', color: '#7C3AED', source: 'Tổng cục Thống kê (GSO)', year: '2023', unit: 'Đô thị đặc biệt / loại I', license: 'Công bố thống kê mở', scope: 'Hà Nội, TP.HCM, Hải Phòng, Đà Nẵng, Huế, Cần Thơ', dataAvailability: 'local-verified' },
-  { id: 'nong-nghiep', name: 'Vùng chuyên canh Nông nghiệp', group: 'Kinh tế – Xã hội', color: '#16A34A', source: 'Bộ NN&PTNT / GSO', year: '2023', unit: 'Vùng sản xuất', license: 'Công bố thống kê mở', scope: 'Lúa gạo, Cà phê, Chè, Thủy sản', dataAvailability: 'local-verified' },
-  { id: 'cong-nghiep', name: 'Trung tâm Công nghiệp & Năng lượng', group: 'Kinh tế – Xã hội', color: '#EA580C', source: 'Bộ Công Thương / GSO', year: '2023', unit: 'Trung tâm CN / Thủy điện', license: 'Công bố thống kê mở', scope: 'Cả nước', dataAvailability: 'local-verified' },
-  { id: 'giao-thong', name: 'Mạng lưới Giao thông huyết mạch', group: 'Kinh tế – Xã hội', color: '#334155', source: 'Bộ Giao thông Vận tải (WGS84)', year: '2024', unit: 'Quốc lộ, Cao tốc, Hàng hải', license: 'Dữ liệu học tập', scope: 'Trục Bắc – Nam & Cảng biển', dataAvailability: 'local-verified' },
-  { id: 'du-lich', name: 'Trung tâm & Di sản Du lịch', group: 'Kinh tế – Xã hội', color: '#D97706', source: 'Cục Du lịch Quốc gia / UNESCO', year: '2024', unit: 'Điểm di sản', license: 'Công bố mở', scope: 'Di sản UNESCO & du lịch', dataAvailability: 'local-verified' },
-  { id: 'kinh-te', name: '4 Vùng động lực Kinh tế', group: 'Kinh tế – Xã hội', color: '#0F766E', source: 'Quy hoạch tổng thể quốc gia (NQ 81/2023/QH15)', year: '2023', unit: 'Vùng động lực', license: 'Văn bản công khai', scope: 'Phía Bắc, Miền Trung, Phía Nam, ĐBSCL', dataAvailability: 'local-verified' },
+  { id: 'dan-cu', name: 'Phân bố dân cư', group: 'Kinh tế – Xã hội', color: '#E11D48', source: 'Tổng cục Thống kê Việt Nam (GSO)', year: '2023', unit: 'người/km²', license: 'Công bố thống kê mở', scope: '6 vùng kinh tế – xã hội', dataAvailability: 'local-verified' },
+  { id: 'do-thi', name: 'Hệ thống đô thị lớn', group: 'Kinh tế – Xã hội', color: '#7C3AED', source: 'Tổng cục Thống kê (GSO)', year: '2023', unit: 'Đô thị đặc biệt / loại I', license: 'Công bố thống kê mở', scope: 'Các đô thị trung tâm Việt Nam', dataAvailability: 'local-verified' },
+  { id: 'nong-nghiep', name: 'Nông nghiệp', group: 'Kinh tế – Xã hội', color: '#16A34A', source: 'Bộ NN&PTNT / GSO', year: '2023', unit: 'Vùng chuyên canh', license: 'Công bố thống kê mở', scope: 'Lúa gạo, Cà phê, Chè, Thủy sản', dataAvailability: 'local-verified' },
+  { id: 'cong-nghiep', name: 'Công nghiệp và năng lượng', group: 'Kinh tế – Xã hội', color: '#EA580C', source: 'Bộ Công Thương / GSO', year: '2023', unit: 'Trung tâm CN / Thủy điện', license: 'Công bố thống kê mở', scope: 'Cả nước Việt Nam', dataAvailability: 'local-verified' },
+  { id: 'giao-thong', name: 'Giao thông vận tải', group: 'Kinh tế – Xã hội', color: '#334155', source: 'Bộ Giao thông Vận tải (WGS84)', year: '2024', unit: 'Quốc lộ, Cao tốc, Hàng hải', license: 'Dữ liệu học tập', scope: 'Trục Bắc – Nam & Cảng biển', dataAvailability: 'local-verified' },
+  { id: 'du-lich', name: 'Dịch vụ và du lịch di sản', group: 'Kinh tế – Xã hội', color: '#D97706', source: 'Cục Du lịch Quốc gia / UNESCO', year: '2024', unit: 'Điểm di sản', license: 'Công bố mở', scope: 'Di sản UNESCO & du lịch', dataAvailability: 'local-verified' },
+  { id: 'kinh-te', name: 'Các vùng kinh tế trọng điểm', group: 'Kinh tế – Xã hội', color: '#0F766E', source: 'Quy hoạch tổng thể quốc gia (NQ 81/2023/QH15)', year: '2023', unit: 'Vùng động lực', license: 'Văn bản công khai', scope: 'Phía Bắc, Miền Trung, Phía Nam, ĐBSCL', dataAvailability: 'local-verified' },
 ];
+
+export const WORLD_ATLAS_LAYERS: AtlasLayerMeta[] = [
+  // Hành chính
+  { id: 'w-quoc-gia', name: 'Quốc gia và lãnh thổ', group: 'Hành chính', color: '#334155', source: 'Natural Earth Data 1:50m (TopoJSON)', year: '2024', unit: 'Biên giới quốc gia WGS84', license: 'Public Domain (CC0)', scope: 'Toàn cầu', resolution: 'Tỉ lệ 1:50 000 000', dataAvailability: 'local-verified' },
+  { id: 'w-chau-luc', name: 'Châu lục và đại dương', group: 'Hành chính', color: '#0B3954', source: 'Natural Earth & Tổ chức Thủy đạc Quốc tế (IHO)', year: '2024', unit: 'triệu km²', license: 'Public Domain', scope: '6 châu lục & các đại dương lớn', dataAvailability: 'local-verified' },
+  { id: 'w-thu-do-do-thi', name: 'Thủ đô và các đô thị lớn', group: 'Hành chính', color: '#DC2626', source: 'UN World Urbanization Prospects & World Bank', year: '2023', unit: 'Đô thị / Thủ đô', license: 'CC BY 4.0', scope: 'Các siêu đô thị & thủ đô trọng điểm', dataAvailability: 'local-verified' },
+  // Tự nhiên
+  { id: 'w-dia-hinh', name: 'Địa hình, núi và cao nguyên lớn', group: 'Tự nhiên', color: '#9A5B25', source: 'Natural Earth & AWS Open Data Terrain Tiles', year: '2025', unit: 'm so với mực nước biển', license: 'Open Data / Public Domain', scope: 'Các dãy núi, cao nguyên, đồng bằng lớn toàn cầu', dataAvailability: 'hybrid-dem' },
+  { id: 'w-song-ho', name: 'Hệ thống sông lớn thế giới', group: 'Tự nhiên', color: '#0284C7', source: 'Natural Earth Hydrography (1:50m)', year: '2024', unit: 'Lưu vực sông', license: 'Public Domain', scope: '8 hệ thống sông lớn các châu lục', dataAvailability: 'local-verified' },
+  { id: 'w-doi-thien-nhien', name: 'Các đới khí hậu theo vĩ độ (minh họa)', group: 'Tự nhiên', color: '#0D9488', source: 'SGK Địa lí 10 Kết nối tri thức (Sơ đồ phân đới)', year: '2024', unit: 'Đới nhiệt / Vĩ độ', license: 'Dữ liệu học tập mở', scope: 'Đới nóng, Đới ôn hòa, Đới lạnh', isSchematic: true, dataAvailability: 'local-verified' },
+  { id: 'w-dong-bien', name: 'Dòng biển chính (sơ đồ minh họa)', group: 'Tự nhiên', color: '#2563EB', source: 'SGK Địa lí 10 Kết nối tri thức (Sơ đồ hải lưu)', year: '2024', unit: 'Dòng biển nóng / lạnh', license: 'Dữ liệu học tập mở', scope: 'Đại Tây Dương & Thái Bình Dương', isSchematic: true, dataAvailability: 'local-verified' },
+  // Kinh tế – Xã hội
+  { id: 'w-trung-tam-kt', name: 'Các trung tâm kinh tế và khu vực', group: 'Kinh tế – Xã hội', color: '#7C3AED', source: 'World Bank Open Data & SGK Địa lí 11', year: '2023', unit: 'nghìn tỉ USD', license: 'CC BY 4.0', scope: 'Hoa Kỳ, EU, Trung Quốc, Nhật Bản, LB Nga, ASEAN, Ô-xtrây-li-a, Nam Phi', dataAvailability: 'local-verified' },
+  { id: 'w-hang-hai', name: 'Các tuyến hàng hải quốc tế', group: 'Kinh tế – Xã hội', color: '#EA580C', source: 'UNCTAD Review of Maritime Transport (tuyến chính)', year: '2023', unit: 'Tuyến vận tải biển', license: 'Dữ liệu học tập mở', scope: 'Á – Âu, Xuyên Thái Bình Dương, Xuyên Đại Tây Dương', isSchematic: true, dataAvailability: 'local-verified' },
+];
+
+export const DEFAULT_VIETNAM_LAYERS: string[] = ['vi-tri', 'bien-dao', 'do-thi'];
+export const DEFAULT_WORLD_LAYERS: string[] = ['w-quoc-gia', 'w-chau-luc'];
+export const DEFAULT_COUNTRY_LAYERS: string[] = ['w-quoc-gia', 'w-thu-do-do-thi'];
+
+export function getAtlasLayersForScope(scope: AtlasScope): AtlasLayerMeta[] {
+  return scope === 'vietnam' ? ATLAS_LAYERS : WORLD_ATLAS_LAYERS;
+}
+
+export function getMinimalDefaultLayers(scope: AtlasScope, section?: string): string[] {
+  if (scope === 'world') return [...DEFAULT_WORLD_LAYERS];
+  if (scope === 'country') return [...DEFAULT_COUNTRY_LAYERS];
+  if (section === 'physical-maps') return ['vi-tri', 'dia-hinh', 'song-ngoi'];
+  if (section === 'socioecon-maps') return ['vi-tri', 'do-thi', 'kinh-te'];
+  if (section === 'terrain-3d') return ['vi-tri', 'dia-hinh', 'bien-dao'];
+  if (section === 'gis-practice') return ['vi-tri', 'bien-dao', 'do-thi'];
+  return [...DEFAULT_VIETNAM_LAYERS];
+}
+
+export function normalizeLayerIdsForScope(layerIds: string[], scope: AtlasScope): string[] {
+  if (scope === 'vietnam') {
+    const valid = new Set(ATLAS_LAYERS.map((l) => l.id));
+    const filtered = layerIds.filter((id) => valid.has(id));
+    return filtered.length > 0 ? filtered : [...DEFAULT_VIETNAM_LAYERS];
+  }
+  const vnToWorldMap: Record<string, string> = {
+    'vi-tri': 'w-quoc-gia',
+    'bien-dao': 'w-chau-luc',
+    'do-thi': 'w-thu-do-do-thi',
+    'dia-hinh': 'w-dia-hinh',
+    'song-ngoi': 'w-song-ho',
+    'khi-hau': 'w-doi-thien-nhien',
+    'giao-thong': 'w-hang-hai',
+    'kinh-te': 'w-trung-tam-kt',
+    'cong-nghiep': 'w-trung-tam-kt',
+  };
+  const validWorld = new Set(WORLD_ATLAS_LAYERS.map((l) => l.id));
+  const mapped = new Set<string>(['w-quoc-gia']);
+  for (const id of layerIds) {
+    if (validWorld.has(id)) mapped.add(id);
+    else if (vnToWorldMap[id]) mapped.add(vnToWorldMap[id]);
+  }
+  return Array.from(mapped);
+}
 
 export interface MapFeatureItem {
   id: string;
@@ -594,6 +655,51 @@ export const WORLD_TRADE_ROUTES_GEOJSON: FeatureCollection<LineString> = {
     { type: 'Feature', properties: { name: 'Tuyến hàng hải Xuyên Đại Tây Dương (EU – Hoa Kỳ)' }, geometry: { type: 'LineString', coordinates: [[4.0, 51.9], [-12.0, 49.0], [-45.0, 44.5], [-74.0, 40.7]] } },
   ],
 };
+
+// Schematic global latitude climate belts (SGK Địa lí 10 – Đới nóng / Đới ôn hòa / Đới lạnh)
+export const WORLD_CLIMATE_BANDS_GEOJSON: FeatureCollection<Polygon> = {
+  type: 'FeatureCollection',
+  features: [
+    { type: 'Feature', properties: { name: 'Đới nóng (23°27′B – 23°27′N)', color: '#F59E0B' }, geometry: { type: 'Polygon', coordinates: [[[-180, -23.45], [180, -23.45], [180, 23.45], [-180, 23.45], [-180, -23.45]]] } },
+    { type: 'Feature', properties: { name: 'Đới ôn hòa Bắc (23°27′B – 66°33′B)', color: '#10B981' }, geometry: { type: 'Polygon', coordinates: [[[-180, 23.45], [180, 23.45], [180, 66.55], [-180, 66.55], [-180, 23.45]]] } },
+    { type: 'Feature', properties: { name: 'Đới ôn hòa Nam (23°27′N – 66°33′N)', color: '#10B981' }, geometry: { type: 'Polygon', coordinates: [[[-180, -66.55], [180, -66.55], [180, -23.45], [-180, -23.45], [-180, -66.55]]] } },
+    { type: 'Feature', properties: { name: 'Đới lạnh Bắc (>66°33′B)', color: '#38BDF8' }, geometry: { type: 'Polygon', coordinates: [[[-180, 66.55], [180, 66.55], [180, 82], [-180, 82], [-180, 66.55]]] } },
+  ],
+};
+
+// Schematic major warm & cold ocean currents (SGK Địa lí 10)
+export const WORLD_OCEAN_CURRENTS_GEOJSON: FeatureCollection<LineString> = {
+  type: 'FeatureCollection',
+  features: [
+    { type: 'Feature', properties: { name: 'Dòng biển nóng Gơn-xtrim (Đại Tây Dương)', kind: 'warm' }, geometry: { type: 'LineString', coordinates: [[-80, 26], [-70, 36], [-45, 45], [-15, 55], [5, 63]] } },
+    { type: 'Feature', properties: { name: 'Dòng biển nóng Cư-rô-si-ô (Thái Bình Dương)', kind: 'warm' }, geometry: { type: 'LineString', coordinates: [[124, 18], [130, 28], [142, 36], [162, 41]] } },
+    { type: 'Feature', properties: { name: 'Dòng biển lạnh Ca-li-phoóc-ni-a', kind: 'cold' }, geometry: { type: 'LineString', coordinates: [[-132, 46], [-126, 36], [-118, 25]] } },
+    { type: 'Feature', properties: { name: 'Dòng biển lạnh Pê-ru (Hăm-bôn)', kind: 'cold' }, geometry: { type: 'LineString', coordinates: [[-76, -42], [-74, -28], [-78, -14], [-84, -4]] } },
+  ],
+};
+
+// Verified Major World Capitals & Economic Metropolises (Layer: 'w-thu-do-do-thi')
+export const WORLD_MAJOR_CITIES: MapFeatureItem[] = [
+  { id: 'wc-tokyo', name: 'Tokyo (Thủ đô Nhật Bản)', shortName: 'Tokyo', lat: 35.68, lon: 139.69, category: 'Thủ đô · Siêu đô thị Đông Á', layer: 'w-thu-do-do-thi', priority: 92, minZoom: 1.4, accentColor: '#DC2626', summary: 'Vùng đô thị đông dân nhất thế giới, trung tâm tài chính và công nghệ cao hàng đầu Đông Á.', details: ['Vùng Quan Đông, đảo Hôn-su (Nhật Bản).'], source: 'UN World Urbanization Prospects' },
+  { id: 'wc-beijing', name: 'Bắc Kinh (Thủ đô Trung Quốc)', shortName: 'Bắc Kinh', lat: 39.90, lon: 116.40, category: 'Thủ đô · Đô thị lớn Đông Á', layer: 'w-thu-do-do-thi', priority: 90, minZoom: 1.6, accentColor: '#DC2626', summary: 'Thủ đô Cộng hòa Nhân dân Trung Hoa, trung tâm chính trị – văn hóa vùng Đồng bằng Hoa Bắc.', details: ['Dân số vùng đô thị trên 21 triệu người.'], source: 'UN / World Bank 2023' },
+  { id: 'wc-nyc', name: 'New York (Hoa Kỳ)', shortName: 'New York', lat: 40.71, lon: -74.01, category: 'Siêu đô thị · Tài chính toàn cầu', layer: 'w-thu-do-do-thi', priority: 92, minZoom: 1.4, accentColor: '#DC2626', summary: 'Trung tâm tài chính, thương mại, cảng biển và trụ sở Liên hợp quốc bên bờ Đại Tây Dương.', details: ['Cực hạt nhân của dải siêu đô thị Đông Bắc Hoa Kỳ.'], source: 'UN / World Bank 2023' },
+  { id: 'wc-london', name: 'Luân Đôn (Vương quốc Anh)', shortName: 'Luân Đôn', lat: 51.51, lon: -0.13, category: 'Thủ đô · Kinh tuyến gốc 0°', layer: 'w-thu-do-do-thi', priority: 90, minZoom: 1.6, accentColor: '#DC2626', summary: 'Thủ đô Vương quốc Anh, trung tâm tài chính quốc tế và nơi đi qua kinh tuyến gốc 0° (Greenwich).', details: ['Múi giờ chuẩn UTC+0.'], source: 'UN / Natural Earth' },
+  { id: 'wc-moscow', name: 'Mát-xcơ-va (Thủ đô LB Nga)', shortName: 'Mát-xcơ-va', lat: 55.75, lon: 37.62, category: 'Thủ đô · Đô thị lớn châu Âu', layer: 'w-thu-do-do-thi', priority: 89, minZoom: 1.6, accentColor: '#DC2626', summary: 'Thủ đô Liên bang Nga nằm trên Đồng bằng Đông Âu, đầu mối giao thông lớn nhất đất nước.', details: ['Điểm khởi đầu của tuyến đường sắt xuyên Xi-bia.'], source: 'UN / World Bank 2023' },
+  { id: 'wc-singapore', name: 'Singapore (Đông Nam Á)', shortName: 'Singapore', lat: 1.35, lon: 103.82, category: 'Quốc đảo · Cảng trung chuyển', layer: 'w-thu-do-do-thi', priority: 89, minZoom: 1.8, accentColor: '#0284C7', summary: 'Trung tâm tài chính và cảng trung chuyển container hàng đầu thế giới bên eo biển Ma-lắc-ca.', details: ['Tỉ lệ đô thị hóa đạt 100%.'], source: 'ASEAN Stats 2023' },
+  { id: 'wc-sydney', name: 'Sydney (Ô-xtrây-li-a)', shortName: 'Sydney', lat: -33.87, lon: 151.21, category: 'Đô thị lớn · Châu Đại Dương', layer: 'w-thu-do-do-thi', priority: 88, minZoom: 1.6, accentColor: '#DC2626', summary: 'Thành phố đông dân và trung tâm kinh tế – cảng biển lớn nhất Ô-xtrây-li-a.', details: ['Nằm trên dải duyên hải Đông Nam Ô-xtrây-li-a.'], source: 'UN / World Bank 2023' },
+  { id: 'wc-cairo', name: 'Cairo (Ai Cập)', shortName: 'Cairo', lat: 30.04, lon: 31.24, category: 'Thủ đô · Châu thổ sông Nin', layer: 'w-thu-do-do-thi', priority: 87, minZoom: 1.8, accentColor: '#DC2626', summary: 'Siêu đô thị lớn nhất Bắc Phi, nằm ở đỉnh châu thổ sông Nin gần kênh đào Xuy-ê.', details: ['Cửa ngõ nối châu Phi, châu Á và Địa Trung Hải.'], source: 'UN 2023' },
+  { id: 'wc-saopaulo', name: 'São Paulo (Bra-xin)', shortName: 'São Paulo', lat: -23.55, lon: -46.63, category: 'Siêu đô thị · Nam Mỹ', layer: 'w-thu-do-do-thi', priority: 87, minZoom: 1.8, accentColor: '#DC2626', summary: 'Trung tâm công nghiệp, tài chính và vùng đô thị đông dân nhất Nam Mỹ.', details: ['Nằm ở vùng Đông Nam Bra-xin.'], source: 'UN / World Bank 2023' },
+];
+
+// Verified Major World Mountain Ranges, Plateaus & Plains (Layer: 'w-dia-hinh')
+export const WORLD_RELIEF_FEATURES: MapFeatureItem[] = [
+  { id: 'wr-himalaya', name: 'Dãy Hi-ma-lay-a & Đỉnh Everest (8 848 m)', shortName: 'Hi-ma-lay-a (8 848m)', lat: 27.99, lon: 86.93, category: 'Hệ thống núi trẻ cao nhất thế giới', layer: 'w-dia-hinh', priority: 93, minZoom: 1.3, accentColor: '#9A5B25', elevationM: 8848, summary: 'Hệ thống núi trẻ đồ sộ nhất Trái Đất hình thành do mảng Ấn Độ – Ô-xtrây-li-a xô húc mảng Á – Âu.', details: ['Đỉnh Everest cao 8 848 m, nằm trên biên giới Nê-pan và Trung Quốc.'], source: 'Natural Earth / SGK Địa lí 10' },
+  { id: 'wr-andes', name: 'Dãy núi An-đét (Nam Mỹ)', shortName: 'Dãy An-đét', lat: -22.5, lon: -68.5, category: 'Hệ thống núi trẻ dài nhất đất liền', layer: 'w-dia-hinh', priority: 90, minZoom: 1.5, accentColor: '#9A5B25', elevationM: 6961, summary: 'Kéo dài hơn 7 000 km dọc bờ Tây Nam Mỹ do mảng Na-xca hút chìm dưới mảng Nam Mỹ.', details: ['Đỉnh A-côn-ca-goa cao 6 961 m.'], source: 'Natural Earth / SGK Địa lí 10' },
+  { id: 'wr-rockies', name: 'Hệ thống núi Coóc-đi-e – Rốc-ki (Bắc Mỹ)', shortName: 'Dãy Coóc-đi-e', lat: 43.0, lon: -110.0, category: 'Hệ thống núi trẻ miền Tây Bắc Mỹ', layer: 'w-dia-hinh', priority: 89, minZoom: 1.5, accentColor: '#9A5B25', summary: 'Hệ thống núi cao, bồn địa và cao nguyên chạy dọc phía Tây Bắc Mỹ.', details: ['Gắn với vành đai kiến tạo bờ Đông Thái Bình Dương.'], source: 'Natural Earth / SGK Địa lí 11' },
+  { id: 'wr-alps', name: 'Dãy núi An-pơ (Châu Âu)', shortName: 'Dãy An-pơ', lat: 46.5, lon: 9.8, category: 'Hệ thống núi trẻ châu Âu', layer: 'w-dia-hinh', priority: 88, minZoom: 1.8, accentColor: '#9A5B25', elevationM: 4808, summary: 'Dãy núi cao nhất Tây – Trung Âu, nguồn cung cấp nước cho nhiều con sông lớn châu Âu.', details: ['Đỉnh Mông Blăng cao 4 808 m.'], source: 'Natural Earth' },
+  { id: 'wr-sahara', name: 'Hoang mạc Xa-ha-ra (Bắc Phi)', shortName: 'Xa-ha-ra', lat: 23.0, lon: 12.0, category: 'Hoang mạc nhiệt đới lớn nhất thế giới', layer: 'w-dia-hinh', priority: 89, minZoom: 1.5, accentColor: '#B45309', summary: 'Hoang mạc nóng rộng lớn nhất hành tinh (~9 triệu km²) nằm quanh chí tuyến Bắc.', details: ['Chịu ảnh hưởng mạnh của khối khí chí tuyến khô và dòng biển lạnh Ca-na-ri.'], source: 'Natural Earth / SGK Địa lí 10' },
+  { id: 'wr-amazon', name: 'Đồng bằng A-ma-dôn (Nam Mỹ)', shortName: 'ĐB A-ma-dôn', lat: -3.5, lon: -61.0, category: 'Đồng bằng lớn nhất thế giới', layer: 'w-dia-hinh', priority: 89, minZoom: 1.5, accentColor: '#15803D', summary: 'Đồng bằng phù sa rộng lớn nhất thế giới (~5 triệu km²), bao phủ bởi rừng mưa nhiệt đới A-ma-dôn.', details: ['Giữ vai trò điều hòa khí hậu và dự trữ đa dạng sinh học toàn cầu.'], source: 'Natural Earth / SGK Địa lí 10' },
+];
 
 export const WORLD_COUNTRIES_ATLAS: WorldCountryAtlasItem[] = [
   {
